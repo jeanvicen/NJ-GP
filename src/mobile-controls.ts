@@ -45,8 +45,12 @@ root.querySelectorAll('button[data-key]').forEach(button => {
 function releaseAll() { for (const [id, code] of keyFor) { send(code, 'keyup'); keyFor.delete(id); } root.querySelectorAll('.down').forEach(b => b.classList.remove('down')); }
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
-const hud = document.getElementById('hud');
-const update = () => root.classList.toggle('on', mobile.matches && !!hud?.classList.contains('on'));
-if (hud) new MutationObserver(update).observe(hud, { attributes:true, attributeFilter:['class'] });
+let hud;
+const update = () => {
+  hud = hud || document.getElementById('hud');
+  const visible = mobile.matches && !!hud?.classList.contains('on');
+  if (root.classList.contains('on') !== visible) root.classList.toggle('on', visible);
+};
+new MutationObserver(update).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class'] });
 mobile.addEventListener('change', update);
 update();
