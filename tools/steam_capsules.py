@@ -11,9 +11,9 @@ RED = (255, 43, 63, 255)
 
 
 def logo(h: int) -> Image.Image:
-    """the wordmark: a red chevron and APEX GP, slanted, white, on transparent"""
+    """the wordmark: a red chevron and NJ GP, slanted, white, on transparent"""
     f = ImageFont.truetype(FONT, int(h * 0.78))
-    tw = int(f.getlength('APEX GP'))
+    tw = int(f.getlength('NJ GP'))
     w = int(tw + h * 1.35)
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -21,8 +21,8 @@ def logo(h: int) -> Image.Image:
     # chevron
     x = h * 0.05
     d.polygon([(x, h * 0.12), (x + h * 0.26, h * 0.12), (x + h * 0.6, c), (x + h * 0.26, h * 0.88), (x, h * 0.88), (x + h * 0.34, c)], fill=RED)
-    d.text((h * 0.78, c), 'APEX', font=f, fill=(255, 255, 255, 255), anchor='lm')
-    gx = h * 0.78 + f.getlength('APEX ')
+    d.text((h * 0.78, c), 'NJ', font=f, fill=(255, 255, 255, 255), anchor='lm')
+    gx = h * 0.78 + f.getlength('NJ ')
     d.text((gx, c), 'GP', font=f, fill=RED, anchor='lm')
     # italic: shear
     k = 0.18

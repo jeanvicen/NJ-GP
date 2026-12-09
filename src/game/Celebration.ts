@@ -432,7 +432,7 @@ export class Celebration {
       g.font = `italic 900 54px ${FONT}`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      const wall = EVENT.title ? ['APEX GP', EVENT.title] : ['APEX GP'];
+      const wall = EVENT.title ? ['NJ GP', EVENT.title] : ['NJ GP'];
       for (let y = 60; y < 840; y += 120) for (let x = (y / 120) % 2 ? 150 : 0, k = 0; x < 2200; x += 420, k++) g.fillText(wall[(k + Math.floor(y / 120)) % wall.length], x, y, 380);
       g.globalAlpha = 1;
       g.fillStyle = '#b0001e';

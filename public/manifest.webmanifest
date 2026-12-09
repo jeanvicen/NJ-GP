@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "APEX GP",
-  "short_name": "APEX GP",
-  "description": "APEX GP — browser racing games",
+  "name": "NJ GP",
+  "short_name": "NJ GP",
+  "description": "NJ GP — browser racing games",
   "start_url": "./?pick",
   "scope": "./",
   "display": "standalone",

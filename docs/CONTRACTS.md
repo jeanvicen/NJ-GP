@@ -1,4 +1,4 @@
-# APEX GP — module contracts
+# NJ GP — module contracts
 
 Browser F1 game. Three.js r186 + WebGL2, Vite 8, TypeScript (strict), `postprocessing` + `n8ao`.
 **Every mesh, texture and sound is generated in code** — no .glb, no image files, no HDRIs, no audio files.

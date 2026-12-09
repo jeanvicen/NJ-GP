@@ -1,9 +1,9 @@
 {
-  "name": "apex-gp-desktop",
-  "productName": "Apex GP",
+  "name": "nj-gp-desktop",
+  "productName": "NJ GP",
   "version": "0.1.0",
   "private": true,
-  "description": "Apex GP for Steam: the browser game in a desktop window, with the Steamworks overlay and achievements.",
+  "description": "NJ GP for Steam: the browser game in a desktop window, with the Steamworks overlay and achievements.",
   "main": "main.cjs",
   "scripts": {
     "start": "npm --prefix .. run build && electron .",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.reidcoleman.apexgp",
-    "productName": "Apex GP",
+    "productName": "NJ GP",
     "directories": { "output": "../release" },
     "files": ["main.cjs", "preload.cjs", "package.json"],
     "extraResources": [{ "from": "../dist", "to": "dist" }],

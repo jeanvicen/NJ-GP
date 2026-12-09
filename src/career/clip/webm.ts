@@ -72,7 +72,7 @@ export function muxWebm(samples: EncodedSample[], opts: { width: number; height:
   const header = el(0x1a45dfa3, uint(0x4286, 1), uint(0x42f7, 1), uint(0x42f2, 4), uint(0x42f3, 8), text(0x4282, 'webm'), uint(0x4287, 4), uint(0x4285, 2));
   const last = samples[samples.length - 1];
   const durMs = last ? (last.pts + last.duration) / 1000 : 0;
-  const info = el(0x1549a966, uint(0x2ad7b1, 1000000), text(0x4d80, 'ApexGP'), text(0x5741, 'ApexGP'), float(0x4489, durMs));
+  const info = el(0x1549a966, uint(0x2ad7b1, 1000000), text(0x4d80, 'NJGP'), text(0x5741, 'NJGP'), float(0x4489, durMs));
   const tracks = el(0x1654ae6b, el(0xae, uint(0xd7, 1), uint(0x73c5, 1), uint(0x83, 1), text(0x86, opts.codec), el(0xe0, uint(0xb0, opts.width), uint(0xba, opts.height))));
   // clusters: a new one at every keyframe (and before the 16-bit block offset runs out)
   const clusters: { time: number; bytes: Uint8Array }[] = [];

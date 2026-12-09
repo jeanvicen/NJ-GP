@@ -27,7 +27,7 @@ const MONO = '"JetBrains Mono", Menlo, monospace';
  * the title partner and the big series contracts alternating with the promoter's local partners
  * ('@n'), the series' own board, the circuit's name in the host's colours.
  */
-export const SPONSORS = ['title', '@0', 'timing', '@1', 'logistics', '@2', 'lager', '@3', 'tyres', '@4', 'APEX GP', 'PLACE'];
+export const SPONSORS = ['title', '@0', 'timing', '@1', 'logistics', '@2', 'lager', '@3', 'tyres', '@4', 'NJ GP', 'PLACE'];
 /** the teams' own commercial partners on the garage walls (series-wide brands, the same at every race) */
 const TEAM_PARTNERS = Object.values(SERIES);
 
@@ -349,7 +349,7 @@ export class PrintAtlas extends Atlas {
       ['#101216', '#ffffff'], ['#008c45', '#ffffff'],
     ];
     const [bg, fg] = palettes[k % palettes.length];
-    if (name !== 'PLACE' && name !== 'APEX GP') {
+    if (name !== 'PLACE' && name !== 'NJ GP') {
       // one of the circuit's partners, as printed on the building's fascia boards
       const R = roster();
       drawBrand(g, c.x, c.y, c.w, c.h, R.b(name[0] === '@' ? R.local[Number(name.slice(1)) % R.local.length] : name));

@@ -1,4 +1,4 @@
-// Apex GP desktop shell (Electron) for Steam.
+// NJ GP desktop shell (Electron) for Steam.
 // Serves the Vite build (../dist in dev, Resources/dist when packaged) on app://game/ — a standard,
 // secure scheme so fetch, IndexedDB and localStorage behave exactly as on the website — and hooks
 // up Steamworks when Steam is running (overlay + achievements); without Steam it runs as a plain window.
@@ -37,7 +37,7 @@ function createWindow() {
     show: !SMOKE,
     backgroundColor: '#0a0c11',
     autoHideMenuBar: true,
-    title: 'Apex GP',
+    title: 'NJ GP',
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, backgroundThrottling: false },
   });
   win.removeMenu();

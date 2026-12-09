@@ -1,7 +1,7 @@
 "AppBuild"
 {
 	"AppID"		"YOUR_APP_ID"
-	"Desc"		"Apex GP build"
+	"Desc"		"NJ GP build"
 	"ContentRoot"	"../release/"
 	"BuildOutput"	"../steam/output/"
 	"SetLive"	""

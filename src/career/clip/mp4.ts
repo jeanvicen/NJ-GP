@@ -129,7 +129,7 @@ export function muxMp4(samples: EncodedSample[], opts: { width: number; height: 
     const mdia = box(
       'mdia',
       fullBox('mdhd', 0, 0, u32(0, 0, TS, total), u16(0x55c4, 0)),
-      fullBox('hdlr', 0, 0, u32(0), str('vide'), u32(0, 0, 0), str('ApexGP video\0')),
+      fullBox('hdlr', 0, 0, u32(0), str('vide'), u32(0, 0, 0), str('NJGP video\0')),
       minf,
     );
     const tkhd = fullBox('tkhd', 0, 3, u32(0, 0, 1, 0, movieDur, 0, 0), u16(0, 0, 0, 0), MATRIX, u32(W << 16, H << 16));

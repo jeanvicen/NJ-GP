@@ -503,7 +503,7 @@ export class Menu {
     );
     // the bar across the top: the brand, the tabs (Q / E or the bumpers step through them), the credits
     const top = el('div', 'hub-top', s);
-    el('div', 'hub-brand', top, 'Apex<span>GP</span>');
+    el('div', 'hub-brand', top, 'NJ<span>GP</span>');
     const rail = el('div', 'hub-rail', top);
     el('kbd', 'hub-bump', rail, 'Q');
     this.hubTabs = HUB_TABS.map((t, i) => {

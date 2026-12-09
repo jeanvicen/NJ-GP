@@ -33,7 +33,7 @@ const FONT = '"Titillium Web", "Arial Narrow", Arial, sans-serif';
  * series' own board.
  */
 export const AD_COUNT = 21;
-const SERIES_BOARD: [string, string, string, number, string] = ['APEX GP', '#e10600', '#ffffff', 5, '#15151e'];
+const SERIES_BOARD: [string, string, string, number, string] = ['NJ GP', '#e10600', '#ffffff', 5, '#15151e'];
 /** the cell of a partner's board by key ('title', 'timing', 'tyres', a local key…) */
 export const adName = (key: string) => 'ad' + roster().index(key);
 /**
@@ -319,7 +319,7 @@ export class PrintAtlas {
       ctx.font = `italic 700 58px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('APEX GP', x + W / 2, y + 50);
+      ctx.fillText('NJ GP', x + W / 2, y + 50);
     }
     {
       // sector boards S1/S2/S3 + a marshal-post header

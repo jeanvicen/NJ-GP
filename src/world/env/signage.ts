@@ -23,7 +23,7 @@ const FASCIA: string[] = [
   'title', '@0', 'lager', '@1', 'timing', '@2', 'logistics', '@3', 'series',
   '@4', 'airline', '@5', 'energy', 'title', 'tyres', '@0', 'cruise', 'champagne',
 ];
-const SERIES_BOARD = { name: 'APEX GP', bg: '#111317', fg: '#ffffff', accent: '#e10600' };
+const SERIES_BOARD = { name: 'NJ GP', bg: '#111317', fg: '#ffffff', accent: '#e10600' };
 
 const ATLAS_W = 2048;
 const BOARD_H = 128;

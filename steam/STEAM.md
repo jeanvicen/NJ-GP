@@ -1,11 +1,11 @@
-# Shipping Apex GP on Steam
+# Shipping NJ GP on Steam
 
 The game already runs as a desktop app: `desktop/` wraps the Vite build in Electron and adds the
 Steam overlay and achievements (via `steamworks.js`). This is the checklist from here to a store page.
 
 ## 0. Blocker first: real team names and brands
 
-Apex GP uses real team names and marks (Scuderia Ferrari, Mercedes, Red Bull Racing, McLaren, Aston
+NJ GP uses real team names and marks (Scuderia Ferrari, Mercedes, Red Bull Racing, McLaren, Aston
 Martin, Alpine, Williams, Haas, Racing Bulls, Audi, Cadillac) on the cars, garage banners, menus and
 stands, and real circuit names. That's fine for a free website; **selling it on Steam without licences
 invites a takedown or a rejected review.** Before submitting, swap them for fictional teams and sponsors
@@ -24,8 +24,8 @@ drivers are already parody names. Ask Claude: "make every team and sponsor ficti
 5. Steamworks → your app → **SteamPipe → Depots**: create two depots (Windows, macOS) and copy their
    ids into `steam/app_build.vdf`, `steam/depot_windows.vdf`, `steam/depot_mac.vdf`.
 6. **Installation → General**: launch options
-   - Windows: `Apex GP.exe`
-   - macOS: `Apex GP.app`
+   - Windows: `NJ GP.exe`
+   - macOS: `NJ GP.app`
 
 Valve requires 30 days between paying the fee and releasing, and the store page must be public as
 "Coming Soon" for at least 2 weeks before launch. Start the page early: wishlists drive launch visibility.
@@ -37,8 +37,8 @@ cd desktop
 npm install
 npm start            # builds the game and opens it in a desktop window (F11 = fullscreen)
 npm run smoke        # boots hidden and exits 0 when the game is ready (CI-style check)
-npm run dist:mac     # → release/mac-universal/Apex GP.app
-npm run dist:win     # → release/win-unpacked/Apex GP.exe (build on Windows, or a Mac with Wine)
+npm run dist:mac     # → release/mac-universal/NJ GP.app
+npm run dist:win     # → release/win-unpacked/NJ GP.exe (build on Windows, or a Mac with Wine)
 ```
 
 With the Steam client running and `steam_appid.txt` present, the overlay (Shift+Tab) and achievements

@@ -1,5 +1,5 @@
 /**
- * APEX GP — synthesized game audio (Web Audio API only, no audio files).
+ * NJ GP — synthesized game audio (Web Audio API only, no audio files).
  *
  * Engine: a physically-flavoured V6 turbo-hybrid voice running in an AudioWorklet
  * (see audio/engineWorklet.ts) split into exhaust / rasp / intake / roar / pops / mechanical

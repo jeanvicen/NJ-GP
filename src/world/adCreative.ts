@@ -240,7 +240,7 @@ function programme(g: CanvasRenderingContext2D, x: number, y: number, w: number,
   // the programme on the left: a small series label over the title, an accent rule between
   const px = x + h * 0.28;
   const pw = w - lw - h * 0.7;
-  const label = 'APEX GP';
+  const label = 'NJ GP';
   const ls = fit(g, label, '700', h * 0.13, pw, 0.3);
   g.textAlign = 'left';
   g.textBaseline = 'middle';
