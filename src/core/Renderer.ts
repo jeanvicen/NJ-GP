@@ -1511,7 +1511,16 @@ export class Renderer {
     // Retina panel when the GPU has the room, resolved down by the bicubic upscale + sharpen pass —
     // the edges, the fences, the far kerbs and the tree crowns resolve as on a 4K capture)
     this.renderScale = { low: Math.min(dpr, 1) * 0.75, medium: Math.min(dpr, 1), high: Math.min(dpr, 1), ultra: Math.min(dpr, 1.5), tuned: Math.min(Math.max(dpr, 1.5), 2) }[q];
-    const ceiling = { low: this.renderScale, medium: this.renderScale, high: Math.min(dpr, 1.5), ultra: Math.min(dpr, 2), tuned: Math.min(Math.max(dpr * 1.25, 1.75), 2.5) }[q];
+    // Phone GPUs have a much tighter framebuffer budget than desktop GPUs. Keep every mobile
+    // graphics preset under a conservative internal resolution ceiling; the canvas still scales
+    // to the viewport, while the multi-pass post stack allocates substantially smaller targets.
+    // This is intentionally mobile-only: desktop renderScale and quality behavior stay unchanged.
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (mobile) this.renderScale = Math.min(this.renderScale, 0.65);
+    const ceiling = mobile
+      ? this.renderScale
+      : { low: this.renderScale, medium: this.renderScale, high: Math.min(dpr, 1.5), ultra: Math.min(dpr, 2), tuned: Math.min(Math.max(dpr * 1.25, 1.75), 2.5) }[q];
     this.maxDynamic = ceiling / this.renderScale;
     this.minDynamic = { low: 0.5, medium: 0.65, high: 0.8, ultra: 0.8, tuned: 0.85 }[q];
     const preset = ultraUp(q) || q === 'high' ? SMAAPreset.HIGH : q === 'medium' ? SMAAPreset.MEDIUM : SMAAPreset.LOW;
