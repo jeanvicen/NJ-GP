@@ -12,6 +12,19 @@
     <meta name="apple-mobile-web-app-title" content="APEX GP" />
     <link rel="apple-touch-icon" href="./icons/apex-180.png" />
     <script>
+      // Ask capable installed browsers to keep the racing experience in landscape.
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        const lockLandscape = () => {
+          try {
+            const result = screen.orientation?.lock?.('landscape');
+            if (result && typeof result.catch === 'function') result.catch(() => {});
+          } catch {}
+        };
+        window.addEventListener('pointerdown', lockLandscape, { once: true, passive: true });
+        window.addEventListener('keydown', lockLandscape, { once: true });
+      }
+    </script>
+    <script>
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(() => {});
