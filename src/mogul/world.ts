@@ -41,7 +41,9 @@ export class World {
   constructor(canvas: HTMLCanvasElement, city: City, rivalColors: string[]) {
     this.city = city;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 0.65 : 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false; // refreshed every few frames in update(): the sun moves slowly
@@ -67,7 +69,7 @@ export class World {
     this.sun.castShadow = true;
     const sc = this.sun.shadow.camera;
     sc.left = -R * 0.62; sc.right = R * 0.62; sc.top = R * 0.62; sc.bottom = -R * 0.62; sc.near = 10; sc.far = R * 3;
-    this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.shadow.mapSize.set(mobile ? 1024 : 4096, mobile ? 1024 : 4096);
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.6;
     this.scene.fog = new THREE.Fog(0xdfe9f2, R * 0.75, R * 1.9);
@@ -118,7 +120,9 @@ export class World {
     const q = this.quality;
     if (this.ao) this.ao.enabled = q >= 2;
     this.renderer.toneMapping = q === 0 ? THREE.NeutralToneMapping : THREE.NoToneMapping;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, q === 2 ? 1.5 : q === 1 ? 1.5 : 2));
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 0.65 : q === 2 ? 1.5 : q === 1 ? 1.5 : 2));
     try { localStorage.setItem('mogul.gfx', String(q)); } catch {}
     this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
     this.frameN = 0;
