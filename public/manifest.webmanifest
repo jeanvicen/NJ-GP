@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "APEX GP",
+  "short_name": "APEX GP",
+  "description": "APEX GP — browser racing games",
+  "start_url": "./?pick",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#06070a",
+  "theme_color": "#06070a",
+  "icons": [{ "src": "./icons/apex.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
