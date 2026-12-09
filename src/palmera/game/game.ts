@@ -159,7 +159,9 @@ export class Game {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     // start at native CSS resolution; adaptResolution climbs toward the screen's own ratio when there's headroom
-    this.pixelRatio = 1;
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    this.pixelRatio = mobile ? 0.65 : 1;
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.toneMapping = THREE.NoToneMapping; // AgX in the post chain
@@ -1200,7 +1202,9 @@ export class Game {
     this.prFrames = 0;
     if (document.hidden) return;
     let pr = this.pixelRatio;
-    const maxPr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const maxPr = Math.min(window.devicePixelRatio || 1, mobile ? 0.65 : 1.5);
     const now = this.elapsed;
     if (fps < 55 && pr > 0.65) {
       pr = Math.max(0.65, pr - (fps < 38 ? 0.2 : 0.1));
