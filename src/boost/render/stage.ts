@@ -345,6 +345,7 @@ export class Stage {
 
   render(dt: number): void {
     if (this.lost) return;
+    this.adapt(dt);
     this.skyU.uTime.value += dt;
     (this.lens.uniforms.get('uSpeed') as THREE.Uniform).value = this.speed;
     (this.lens.uniforms.get('uTime') as THREE.Uniform).value = this.skyU.uTime.value;
@@ -353,6 +354,10 @@ export class Stage {
       this.renderer.render(this.scene, this.camera);
     } else this.composer.render(dt);
     this.watch(dt);
+  }
+
+  /** the resolution follows the frame rate (before the draw: resizing after it clears the finished frame to black) */
+  private adapt(dt: number): void {
     // (a frame over 100 ms is a hitch or a throttled background window, not the GPU's pace)
     if (!this.autoQuality || dt > 0.1) return;
     this.frameAvg += (dt * 1000 - this.frameAvg) * 0.05;

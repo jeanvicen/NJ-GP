@@ -1,3 +1,4 @@
+import { MOBILE } from '../../mobile/device.ts';
 import * as THREE from 'three';
 import { FAR_CELL, FINE_CELL, MID_CELL, WorldMap } from './worldmap.ts';
 import { detailNormalTexture, noiseTexture } from './textures.ts';
@@ -876,8 +877,36 @@ function buildChunk(
       nor[v * 3 + 2] = -hz / L;
     }
   const idx: number[] = [];
+  // (phones: at 4 m a cell the ground was the largest thing in the frame. Where one big square stays close enough to the
+  // land it does for a hundred small ones, or for 25: within 2 cm by the track, then about a pixel as seen from it)
+  const done = MOBILE ? new Uint8Array(vcount) : null;
+  if (done)
+    for (const B of [10, 5])
+      for (let j = j0; j + B <= j1; j += B)
+        for (let i = i0; i + B <= i1; i += B) {
+          const a = (j - j0) * nx + (i - i0);
+          if (done[a] || skipCell(g.x0 + (i + B / 2) * C, g.z0 + (j + B / 2) * C)) continue;
+          const h = (p: number, q: number) => g.heights[(j + q) * g.W + i + p];
+          const h0 = h(0, 0), hb = h(B, 0), hc = h(0, B), hd = h(B, B);
+          const d = map.distToTrack(g.x0 + (i + B / 2) * C, g.z0 + (j + B / 2) * C) - B * C * 0.7;
+          const tol = Math.min(0.4, Math.max(0.02, (d - 30) * 0.0015));
+          let flat = true;
+          for (let q = 0; q <= B && flat; q++)
+            for (let p = 0; p <= B; p++) {
+              // the height of the two triangles (a d b, a c d) at this point
+              const y = p >= q ? h0 + ((hb - h0) * p + (hd - hb) * q) / B : h0 + ((hd - hc) * p + (hc - h0) * q) / B;
+              if (Math.abs(h(p, q) - y) > tol) {
+                flat = false;
+                break;
+              }
+            }
+          if (!flat) continue;
+          for (let q = 0; q < B; q++) done.fill(1, a + q * nx, a + q * nx + B);
+          idx.push(a, a + B * nx + B, a + B, a, a + B * nx, a + B * nx + B);
+        }
   for (let j = j0; j < j1; j++)
     for (let i = i0; i < i1; i++) {
+      if (done?.[(j - j0) * nx + (i - i0)]) continue;
       const x = g.x0 + (i + 0.5) * C, z = g.z0 + (j + 0.5) * C;
       if (skipCell(x, z)) continue;
       const a = (j - j0) * nx + (i - i0);

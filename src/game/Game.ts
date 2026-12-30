@@ -2644,11 +2644,12 @@ export class Game {
     // other players' name tags
     if (this.onlineCfg && this.race === race && race.time === raceT0 && this.online.inRace) this.onlineIdle(Math.min(dt, 0.1));
     this.online.frame(this.state === 'race' || this.state === 'intro');
+    // (before the draw: a new resolution clears the canvas, and after it the frame came out black)
+    this.adaptQuality(dt);
     this.gfx.render(dt);
     this.screenFeed.frame(dt, this.feedSource(dt));
     // (nothing is filmed while racing: highlights come from the replay recording; the podium is captured)
     if (this.state === 'celebration') this.highlights.afterRender(this.canvas, dt);
-    this.adaptQuality(dt);
   }
 
   private feedSrc: FeedSource | null = null;

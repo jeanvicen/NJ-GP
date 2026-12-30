@@ -1145,7 +1145,8 @@ export class Renderer {
       depth: true,
       logarithmicDepthBuffer: false,
     });
-    capTextures(this.renderer, 1024);
+    // (a whole grid's liveries and a circuit: 1024 is still ~500 MB. Only a phone that says it has the memory gets that; iPhones don't say)
+    capTextures(this.renderer, ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) >= 8 ? 1024 : 512);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.shadowMap.enabled = true;

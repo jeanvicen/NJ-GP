@@ -1,3 +1,4 @@
+import { MOBILE } from '../mobile/device.ts';
 import * as THREE from 'three';
 import type { Track } from './Track.ts';
 import type { Renderer } from '../core/Renderer.ts';
@@ -287,7 +288,7 @@ export function* pitComplexBuilder(track: Track, gfx: Renderer, kit: PitKit = ma
       camera.getWorldPosition(cam);
       pitU.uTime.value += dt;
       const d = cam.distanceTo(garageCentre);
-      detailMesh.visible = d < 700;
+      detailMesh.visible = d < (MOBILE ? 60 : 700);
       drips.visible = weatherUniforms.uRain.value > 0.02 && d < 500;
       crew.update(dt, camera);
       pitPeople.update(dt, camera);

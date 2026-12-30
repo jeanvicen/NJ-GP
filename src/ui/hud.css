@@ -1236,3 +1236,15 @@
     transition: none;
   }
 }
+
+/* a phone: the thumbs have the two bottom corners, so the map goes up, the dash to the middle, and what a small screen has
+   no room for goes (the position is in the lap card) */
+.njm #hud .tower,
+.njm #hud .carstatus { display: none; }
+.njm #hud .minimap { top: var(--s5); bottom: auto; width: 136px; height: 136px; padding: 6px; }
+.njm #hud .cluster { left: 50%; right: auto; margin-left: -180px; bottom: 8px; zoom: 0.8; }
+.njm #hud .timing { zoom: 0.8; }
+.njm #hud .hint { bottom: 170px; }
+.njm #hud .timing .sectors,
+.njm #hud .timing .tline:not(.cur) { display: none; }
+.njm #hud .radio { left: 50%; right: auto; top: 118px; bottom: auto; margin-left: -190px; width: 380px; box-sizing: border-box; }
