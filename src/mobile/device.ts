@@ -16,6 +16,14 @@ export const MOBILE: boolean =
       (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 
 /**
+ * A page whose panels were drawn for a computer is laid out that many CSS pixels wide on a phone held sideways, and shrunk
+ * to fit by the browser: <meta name="viewport" data-wide="1150" …> (applied by shell.ts).
+ */
+export const WIDE = Number(document.querySelector<HTMLElement>('meta[name=viewport]')?.dataset.wide ?? 0);
+/** CSS pixels there are really there, per CSS pixel of the page: the resolution is counted in the former */
+const REAL = MOBILE && WIDE ? Math.min(1, Math.max(screen.width, screen.height) / WIDE) : 1;
+
+/**
  * Cap every image a renderer uploads: three scales down whatever is over `maxTextureSize` as it goes to
  * the GPU (each halving is a quarter of the memory). Data textures are left as they are. Does nothing on a computer.
  */
@@ -41,14 +49,16 @@ export function uploadAt(r: WebGLRenderer, max: number, list: (Texture | null | 
  * up a step at a time while it holds, and no more climbing for a while after a step that cost frames.
  */
 export class PhoneRes {
-  readonly max = Math.min(window.devicePixelRatio || 1, 1.5);
+  readonly max = Math.min(window.devicePixelRatio || 1, 1.5) * REAL;
   ratio: number;
   private t = 0;
   private n = 0;
   private hold = 0;
   private raised = false;
-  constructor(start = 1, private min = 0.6) {
-    this.ratio = Math.min(this.max, start);
+  private readonly min: number;
+  constructor(start = 1, min = 0.6) {
+    this.min = min * REAL;
+    this.ratio = Math.min(this.max, start * REAL);
   }
   /** once a frame, with the unclamped seconds since the last; true when `ratio` has changed */
   tick(dt: number): boolean {

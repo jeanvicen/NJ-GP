@@ -1,4 +1,4 @@
-import { MOBILE } from './device.ts';
+import { MOBILE, WIDE } from './device.ts';
 
 /**
  * What makes a game page behave like an app on a phone: full screen and landscape from the first touch, the screen
@@ -34,7 +34,8 @@ async function takeScreen() {
   const root = document.documentElement;
   const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
   try {
-    if (!installed && !document.fullscreenElement) await root.requestFullscreen?.({ navigationUI: 'hide' });
+    // (in full screen Chrome lays the page out at the phone's own width, whatever its viewport tag says: those pages stay in the tab)
+    if (!installed && !WIDE && !document.fullscreenElement) await root.requestFullscreen?.({ navigationUI: 'hide' });
   } catch { /* refused: play in the tab */ }
   try {
     await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.('landscape');
@@ -56,6 +57,22 @@ function start() {
   st.textContent = css;
   document.head.append(st);
 
+  // the pages drawn for a computer: laid out wide while the phone is sideways (see WIDE)
+  const view = document.querySelector<HTMLMetaElement>('meta[name=viewport]');
+  if (WIDE && view) {
+    const plain = view.content;
+    const sideways = matchMedia('(orientation: landscape)');
+    const fit = () => {
+      const wide = sideways.matches && Math.max(screen.width, screen.height) < WIDE;
+      view.content = wide ? `width=${WIDE}, user-scalable=no, viewport-fit=cover` : plain;
+    };
+    sideways.addEventListener('change', fit);
+    fit();
+  }
+
+  // (every page asks for the offline copy, not only the first one)
+  navigator.serviceWorker?.register('./service-worker.js', { scope: './' }).catch(() => {});
+
   // (click, not pointerdown: a touch only counts as a gesture for full screen once it ends)
   addEventListener('click', () => void stayAwake(), { once: true });
   addEventListener('touchend', (e) => {
@@ -69,12 +86,14 @@ function start() {
 
   const turn = card('<i class="njm-phone"></i><b>Gire o celular</b><span>Este jogo foi feito para a tela deitada.</span><button>Continuar assim</button>');
   let anyway = false;
-  const check = () => turn.classList.toggle('on', !anyway && innerHeight > innerWidth * 1.05 && !(document.activeElement instanceof HTMLInputElement));
+  // (the games' menu itself is fine upright)
+  const check = () => turn.classList.toggle('on', !anyway && !document.getElementById('picker') && innerHeight > innerWidth * 1.05 && !(document.activeElement instanceof HTMLInputElement));
   turn.querySelector('button')!.addEventListener('click', () => {
     anyway = true;
     check();
   });
   addEventListener('resize', check);
+  void (window as unknown as { __apexPick?: Promise<void> }).__apexPick?.then(() => setTimeout(check, 1500));
   check();
 
   // the GPU taken away (memory, or a long time in the background): three rebuilds what it can when the context

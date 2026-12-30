@@ -451,3 +451,11 @@
 .njm .prompt .acts, .njm .hint, .njm kbd { visibility: hidden; }
 .njm .njt-prompt kbd { visibility: visible; }
 .njm .pause .keys { display: none; }
+/* (the plan stands clear of the thumb's buttons) */
+.njm .tmap { right: 350px; top: 56px; width: 190px; }
+.njm .center { right: 45%; }
+.njm .center small { white-space: normal; max-width: 38vw; margin-left: auto; margin-right: auto; }
+.njm .center.kill { right: 0; }
+.njm .tmap span { display: none; }
+.h-top { display: flex; align-items: center; gap: 24px; }
+@media (max-height: 500px) { .njm .home, .njm .rail { zoom: 0.72; } .njm .h-loc { margin-bottom: 0; } }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAEffect, RenderPass, SMAAEffect, SMAAPreset, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
+import { BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAEffect, RenderPass, SMAAEffect, SMAAPreset, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { GradeEffect } from '../../marbles/post-grade.ts';
 import { MAPS, TIMES, type MapLook, type TimeLook } from './looks.ts';
@@ -19,10 +19,12 @@ import { MOBILE } from '../../mobile/device.ts';
  * and a watchdog that finds the frame pure black falls back to a plain render without post.
  */
 
-/** max/min return the other operand for NaN on D3D11 and desktop GL, so this flushes NaN and inf */
+/** flushes NaN and inf: by comparison, which is always false for NaN (what max/min return for one is up to the GPU, and the phones' and
+ * the software one hand the NaN back: a black square over the picture once the bloom has spread it).
+ * SRC, not the default blend: that one is mix(input, output, 1), and NaN times 0 is NaN again */
 class SanitizeEffect extends Effect {
   constructor() {
-    super('SanitizeEffect', 'void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){ outputColor = vec4(min(max(inputColor.rgb, vec3(0.0)), vec3(64.0)), clamp(inputColor.a, 0.0, 1.0)); }');
+    super('SanitizeEffect', 'void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){ vec4 c = inputColor; outputColor = vec4(c.r > 0.0 ? min(c.r, 64.0) : 0.0, c.g > 0.0 ? min(c.g, 64.0) : 0.0, c.b > 0.0 ? min(c.b, 64.0) : 0.0, c.a >= 0.0 ? min(c.a, 1.0) : 1.0); }', { blendFunction: BlendFunction.SRC });
   }
 }
 

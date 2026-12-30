@@ -424,3 +424,12 @@
 /* the boost meter breathes when it's full */
 .boost.full .num { color: var(--gold); text-shadow: 0 0 22px rgba(255, 211, 74, 0.75), 0 2px 14px rgba(0, 0, 0, 0.6); animation: fullpulse 1.2s ease-in-out infinite; }
 @keyframes fullpulse { 50% { transform: scale(1.06); } }
+
+/* a phone: the right thumb's buttons are where the gauge was */
+.njm .boost { left: 25%; right: auto; bottom: 2vh; width: 112px; height: 112px; }
+.njm .boost::before { inset: 12px; }
+.njm .boost .num { font-size: 36px; }
+.njm .boost .lbl { display: none; }
+.njm .tip { bottom: auto; top: 84px; font-size: 12px; white-space: nowrap; }
+.njm .camtag { left: calc(25% + 124px); bottom: 4vh; }
+@media (max-height: 500px) { .njm .menu, .njm .overlay { zoom: 0.76; } }

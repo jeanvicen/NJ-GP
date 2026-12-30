@@ -120,6 +120,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; fon
 .njm #title .controls, .njm #title .foot { display: none; }
 .njm #mini { left: 14px; top: 12px; bottom: auto; width: 126px; gap: 4px; }
 .njm #mini canvas { width: 116px; height: 116px; border-width: 3px; }
+.njm #mini .bar { width: 112px; }
 .njm #speedo { right: 260px; bottom: 14px; padding: 6px 14px; min-width: 110px; }
 .njm #speedo .num { font-size: 30px; }
 .njm #objective .o { font-size: 14px; }
@@ -131,3 +132,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; fon
   .njm #title .play { margin-top: 22px; font-size: 20px; }
   .njm #pause .side { top: 10px; right: 10px; bottom: 10px; overflow-y: auto; box-sizing: border-box; }
 }
+.njm #fps { display: none; }

@@ -181,9 +181,10 @@ input[type=range] { width: 100%; accent-color: var(--coral); }
 .ed-touch { display: none; }
 .njm .hud-keys, .njm .ed-help { display: none; }
 .njm .ed-touch { position: absolute; left: 144px; bottom: 12px; display: flex; gap: 8px; pointer-events: auto; }
-.njm .hud-speed { bottom: auto; top: 62px; right: 22px; transform: scale(0.7); transform-origin: 100% 0; }
+.njm .hud-speed { bottom: auto; top: 96px; right: 22px; transform: scale(0.7); transform-origin: 100% 0; }
 @media (max-height: 500px) {
   .njm .menu-side { top: 0; bottom: 0; transform: none; height: 100%; box-sizing: border-box; justify-content: safe center; overflow-y: auto; padding: 10px 0; }
+  .njm .menu-side { zoom: 0.82; }
   .njm .logo { font-size: 46px; margin-bottom: 6px; }
   .njm .mbtn { padding: 8px 14px; }
   .njm .mbtn .t { font-size: 18px; }
