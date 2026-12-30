@@ -1,5 +1,6 @@
 // Mogul: boot, the title screen, wiring the city, the crowd, the economy and the HUD together, input,
 // the frame loop and saving.
+import '../mobile/shell.ts';
 import { CITIES } from './cities.ts';
 import { loadCity, type Building } from './city.ts';
 import { World, OWN } from './world.ts';
@@ -325,6 +326,7 @@ async function boot() {
     else setTimeout(() => tut.start(), 900);
   } else if (new URLSearchParams(location.search).has('tut')) setTimeout(() => tut.start(), 900);
   const frame = (now: number) => {
+    world.adapt((now - last) / 1000);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const sp = ui.modalKind === 'month' || ui.modalKind === 'away' ? 0 : speed;

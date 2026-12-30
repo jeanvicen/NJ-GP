@@ -1,5 +1,6 @@
 // Bluebird Peak: boot, the orbit camera (and a cinematic tour), the night snowcat fleet, VIP guests
 // you can click, labels over lifts and trails, celebrations, Marta's first tips, saving, the frame loop.
+import '../mobile/shell.ts';
 import * as THREE from 'three';
 import { Mountain, RUNS, LIFTS, RUN_BY, LIFT_BY, BUILD_SPOTS, HALF } from './mountain.ts';
 import { Sim, money, type SaveState } from './sim.ts';
@@ -14,6 +15,7 @@ import { UI, icon, num, type Label } from './ui.ts';
 import { Attractions, SPOTS } from './attractions.ts';
 import { Dressing } from './dressing.ts';
 import type { Thought } from './ui.ts';
+import { pinchZoom } from '../mobile/touch.ts';
 import { WEATHER, ITEM_BY, ITEMS, EVENT_BY, tierOf, legendMul } from './data.ts';
 
 const SAVE_KEY = 'bluebird.v2';
@@ -85,16 +87,19 @@ async function boot() {
   const orbit = { target: new THREE.Vector3(30, 0, 400), yaw: 0.22, pitch: 0.36, dist: 470 };
   let flyTo: { target: THREE.Vector3; dist: number } | null = null;
   const canvas = $('#gl') as HTMLCanvasElement;
-  let drag: { x: number; y: number; btn: number; moved: number } | null = null;
+  let drag: { x: number; y: number; btn: number; moved: number; id: number } | null = null;
+  /** two fingers down: they zoom, and drag the ground along */
+  const pinching = pinchZoom(canvas);
   let tour = false, tourT = 0, tourIdx = 0, idleT = 0;
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, btn: e.button === 0 && !e.shiftKey ? 0 : 2, moved: 0 }; canvas.setPointerCapture(e.pointerId); idleT = 0; if (tour) setTour(false); });
-  canvas.addEventListener('pointerup', () => (drag = null));
+  canvas.addEventListener('pointerdown', (e) => { if (drag && pinching()) return; drag = { x: e.clientX, y: e.clientY, btn: e.button === 0 && !e.shiftKey ? 0 : 2, moved: 0, id: e.pointerId }; canvas.setPointerCapture(e.pointerId); idleT = 0; if (tour) setTour(false); });
+  for (const ev of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(ev, (e) => { if (e.pointerId === drag?.id) drag = null; });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
     drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (pinching()) drag.btn = 2;
     flyTo = null;
     if (drag.btn === 0) { orbit.yaw -= dx * 0.005; orbit.pitch = Math.min(1.4, Math.max(0.1, orbit.pitch + dy * 0.004)); }
     else {
@@ -378,6 +383,7 @@ async function boot() {
   function loop() {
     requestAnimationFrame(loop);
     const now = performance.now();
+    world.adapt((now - last) / 1000);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     tSec += dt;

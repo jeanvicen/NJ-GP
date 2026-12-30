@@ -1,3 +1,4 @@
+import '../mobile/shell.ts';
 import './style.css';
 import { Game, START } from './game/game';
 import { runSelfTest } from './game/selftest';
@@ -6,6 +7,7 @@ import { loadCarKit } from './entities/carKit';
 import { loadPropKit } from './world/furniture';
 import { loadFoliageKit } from './world/vegetation';
 import { loadSkinnedKit } from './entities/skinned';
+import { palmeraTouch } from './touch.ts';
 
 const params = new URLSearchParams(location.search);
 const testMode = params.get('test'); // 'drive' | 'foot'
@@ -20,6 +22,8 @@ function boot() {
     document.body.innerHTML = `<div style="padding:40px;font:18px sans-serif;color:#fff">Palmera needs WebGL to run. (${(e as Error).message})</div>`;
     throw e;
   }
+
+  palmeraTouch(game);
 
   const begin = (mode: 'foot' | 'drive' | 'play') => {
     game.start();

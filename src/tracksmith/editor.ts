@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { pinchZoom } from '../mobile/touch.ts';
 import { PIECES, T, H, footprint, levelY, pieceMesh, pieceWalls, volume, type Placed, type MeshOut } from './pieces.ts';
 import { Stage, TrackView, meshGeometry } from './render.ts';
 import { THEMES } from './theme.ts';
@@ -21,6 +22,9 @@ export class Editor {
   view = new TrackView();
   active = false;
   sel = PALETTE[0];
+  /** touch: taps take pieces away instead of laying them */
+  erasing = false;
+  private pinching: () => boolean;
   rot = 0;
   level = 0;
   private hover: [number, number] | null = null;
@@ -34,7 +38,7 @@ export class Editor {
   private dist = 90;
   private undo: string[] = [];
   private redo: string[] = [];
-  private drag: { btn: number; x: number; y: number; moved: boolean } | null = null;
+  private drag: { btn: number; x: number; y: number; moved: boolean; id?: number } | null = null;
   private painting = false;
   private lastPaint = '';
   private ray = new THREE.Raycaster();
@@ -50,9 +54,11 @@ export class Editor {
     (this.grid.material as THREE.Material).depthWrite = false;
     const cg = new THREE.EdgesGeometry(new THREE.BoxGeometry(T, 0.1, T));
     this.cursor = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+    this.pinching = pinchZoom(this.canvas);
     this.canvas.addEventListener('pointerdown', (e) => this.down(e));
     window.addEventListener('pointermove', (e) => this.move(e));
     window.addEventListener('pointerup', (e) => this.up(e));
+    window.addEventListener('pointercancel', (e) => this.up(e));
     this.canvas.addEventListener('wheel', (e) => { if (!this.active) return; e.preventDefault(); this.dist = THREE.MathUtils.clamp(this.dist * Math.exp(e.deltaY * 0.0012), 18, 420); }, { passive: false });
     this.canvas.addEventListener('contextmenu', (e) => { if (this.active) e.preventDefault(); });
   }
@@ -203,6 +209,11 @@ export class Editor {
 
   private down(e: PointerEvent) {
     if (!this.active) return;
+    // a finger: a tap places (or erases), a drag turns the view, two fingers zoom and slide it
+    if (e.pointerType === 'touch') {
+      if (!this.drag) this.drag = { btn: 2, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
+      return;
+    }
     this.drag = { btn: e.button, x: e.clientX, y: e.clientY, moved: false };
     this.updateHover(e);
     if (e.button === 0) {
@@ -217,9 +228,12 @@ export class Editor {
   private move(e: PointerEvent) {
     if (!this.active) return;
     if (this.drag && (this.drag.btn === 2 || this.drag.btn === 1)) {
+      if (this.drag.id !== undefined && this.drag.id !== e.pointerId) return;
       const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+      if (this.drag.id !== undefined && !this.drag.moved && Math.hypot(dx, dy) < 9) return;
+      this.drag.moved = true;
       this.drag.x = e.clientX; this.drag.y = e.clientY;
-      if (this.drag.btn === 2 && !e.shiftKey) {
+      if (this.drag.btn === 2 && !e.shiftKey && !this.pinching()) {
         this.yaw -= dx * 0.006;
         this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.005, 0.15, 1.5);
       } else {
@@ -238,7 +252,20 @@ export class Editor {
     }
   }
 
-  private up(_e: PointerEvent) {
+  private up(e: PointerEvent) {
+    const d = this.drag;
+    if (d?.id !== undefined) {
+      if (d.id !== e.pointerId) return;
+      this.drag = null;
+      if (d.moved || this.pinching() || e.type === 'pointercancel') return;
+      this.updateHover(e);
+      if (this.erasing) this.erase();
+      else {
+        this.lastPaint = '';
+        this.place();
+      }
+      return;
+    }
     this.drag = null;
     this.painting = false;
   }

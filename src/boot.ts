@@ -1,4 +1,4 @@
-import './mobile-controls.ts';
+import './mobile/shell.ts';
 /**
  * The page's entry: waits for the game picker (index.html) to choose the racing game, then loads
  * it. Palmera and Wobble Mania are separate pages, so picking one never fetches this game's bundle.

@@ -31,6 +31,7 @@ const GradeShader = {
 };
 import { Mountain, SIZE, HALF, GN, GS, SN, SC, LIFTS, RUNS, BASE, DIFF_COLOR, kickerProfile, rawHeight } from './mountain.ts';
 import type { Sim } from './sim.ts';
+import { MOBILE, PhoneRes } from '../mobile/device.ts';
 
 export const NOISE_N = 256;
 function noiseTexture() {
@@ -119,13 +120,14 @@ export class World {
   grade!: ShaderPass;
   /** how far the camera is from what it looks at: shadows cover more when you zoom out */
   viewDist = 470;
+  /** a phone's resolution, following its frame rate */
+  readonly res = new PhoneRes(0.9);
 
   constructor(canvas: HTMLCanvasElement, m: Mountain) {
     this.m = m;
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }));
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    r.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 0.65 : 1.6));
+    const mobile = MOBILE;
+    r.setPixelRatio(mobile ? this.res.ratio : Math.min(window.devicePixelRatio, 1.6));
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.8;
     r.shadowMap.enabled = true;
@@ -170,6 +172,13 @@ export class World {
     this.composer.addPass(new OutputPass());
     this.grade = new ShaderPass(GradeShader);
     this.composer.addPass(this.grade);
+  }
+
+  /** once a frame, with the seconds since the last */
+  adapt(dt: number) {
+    if (!MOBILE || !this.res.tick(dt)) return;
+    this.renderer.setPixelRatio(this.res.ratio);
+    this.resize();
   }
 
   resize() {

@@ -59,6 +59,7 @@ import { Fireworks } from './fireworks';
 import { Phone } from '../ui/phone';
 import { Rain } from '../world/rain';
 import { detailUniforms } from '../render/detail';
+import { MOBILE, capTextures } from '../../mobile/device.ts';
 
 export type Mode = 'title' | 'play' | 'paused';
 
@@ -159,9 +160,8 @@ export class Game {
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
     // start at native CSS resolution; adaptResolution climbs toward the screen's own ratio when there's headroom
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    this.pixelRatio = mobile ? 0.65 : 1;
+    this.pixelRatio = MOBILE ? 0.8 : 1;
+    capTextures(this.renderer, 1024);
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.toneMapping = THREE.NoToneMapping; // AgX in the post chain
@@ -1202,12 +1202,11 @@ export class Game {
     this.prFrames = 0;
     if (document.hidden) return;
     let pr = this.pixelRatio;
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    const maxPr = Math.min(window.devicePixelRatio || 1, mobile ? 0.65 : 1.5);
+    const maxPr = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.2 : 1.5);
+    const minPr = MOBILE ? 0.55 : 0.65;
     const now = this.elapsed;
-    if (fps < 55 && pr > 0.65) {
-      pr = Math.max(0.65, pr - (fps < 38 ? 0.2 : 0.1));
+    if (fps < 55 && pr > minPr) {
+      pr = Math.max(minPr, pr - (fps < 38 ? 0.2 : 0.1));
       if (this.prRaisedAt >= 0 && now - this.prRaisedAt < 3) this.prLockUntil = now + 30;
       this.prRaisedAt = -1;
     } else if (fps > 58.5 && pr < maxPr && now > this.prLockUntil) {

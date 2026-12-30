@@ -11,6 +11,8 @@ export class Input {
   enabled = true;
   /** scripted input for self-tests */
   virtual = new Set<string>();
+  /** a touch screen's thumb stick, −1…1, y down */
+  stick = { x: 0, y: 0 };
 
   constructor(private el: HTMLElement) {
     window.addEventListener('keydown', (e) => {
@@ -57,6 +59,14 @@ export class Input {
 
   down(code: string): boolean {
     return this.keys.has(code) || this.virtual.has(code);
+  }
+  /** forward (1) and back (−1): W and S, or the stick */
+  get fwd(): number {
+    return -this.stick.y || (this.down('KeyW') ? 1 : 0) - (this.down('KeyS') ? 1 : 0);
+  }
+  /** right (1) and left (−1): D and A, or the stick */
+  get side(): number {
+    return this.stick.x || (this.down('KeyD') ? 1 : 0) - (this.down('KeyA') ? 1 : 0);
   }
   hit(code: string): boolean {
     return this.pressed.has(code);

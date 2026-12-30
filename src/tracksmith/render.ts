@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PIECES, T, H, ROAD_W, SLAB, levelY, footprint, toWorld, worldFrames, pieceMesh, pieceWalls, volume, wallEnds, Slot, type Placed, type MeshOut } from './pieces.ts';
 import { THEMES, type Theme } from './theme.ts';
 import { Batch, kitPart, kitReady, pieceMatrix } from './kit.ts';
+import { MOBILE, PhoneRes } from '../mobile/device.ts';
 
 /** seeded random */
 export function rng(seed: number) {
@@ -238,17 +239,19 @@ export class Stage {
   private sky: THREE.Mesh;
   themeIndex = -1;
   quality = 1;
+  /** a phone's resolution, following its frame rate */
+  private res = new PhoneRes(1.1, 0.7);
 
   constructor(canvas: HTMLCanvasElement) {
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setPixelRatio(MOBILE ? this.res.ratio : Math.min(window.devicePixelRatio, 2));
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.toneMapping = THREE.NeutralToneMapping;
     r.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer = r;
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.setScalar(MOBILE ? 1024 : 2048);
     const sc = this.sun.shadow.camera;
     sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 1; sc.far = 400;
     this.sun.shadow.bias = -0.0004;
@@ -260,6 +263,13 @@ export class Stage {
     this.scene.add(this.sky);
     this.resize();
     window.addEventListener('resize', () => this.resize());
+  }
+
+  /** once a frame, with the seconds since the last */
+  adapt(dt: number) {
+    if (!MOBILE || !this.res.tick(dt)) return;
+    this.renderer.setPixelRatio(this.res.ratio);
+    this.resize();
   }
 
   resize() {

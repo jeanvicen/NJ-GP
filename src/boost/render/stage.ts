@@ -3,6 +3,7 @@ import { BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAE
 import { N8AOPostPass } from 'n8ao';
 import { GradeEffect } from '../../marbles/post-grade.ts';
 import { MAPS, TIMES, type MapLook, type TimeLook } from './looks.ts';
+import { MOBILE } from '../../mobile/device.ts';
 
 /**
  * The renderer and the night: a floodlit stadium under a deep sky. One key light (high, from the
@@ -130,6 +131,8 @@ export class Stage {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     this.gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
     if (/intel|mali|adreno|powervr|swiftshader|llvmpipe|microsoft basic/i.test(this.gpu)) this.quality = 1;
+    // (a phone, whoever made its GPU: no ambient occlusion)
+    if (MOBILE) this.quality = 0;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
@@ -158,7 +161,7 @@ export class Stage {
     key.position.copy(KEY_DIR).multiplyScalar(120);
     key.target.position.set(0, 0, 0);
     key.castShadow = true;
-    const sz = 2048;
+    const sz = MOBILE ? 1024 : 2048;
     key.shadow.mapSize.set(sz, sz);
     const cam = key.shadow.camera;
     cam.left = -48;
@@ -322,7 +325,7 @@ export class Stage {
   resize(): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const pr = Math.min(window.devicePixelRatio, this.quality === 2 ? 2 : 1) * this.scale * (this.quality === 0 ? 0.7 : 1);
+    const pr = Math.min(window.devicePixelRatio, this.quality === 2 ? 2 : 1) * this.scale * (this.quality === 0 && !MOBILE ? 0.7 : 1);
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h, false);

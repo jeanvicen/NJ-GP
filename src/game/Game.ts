@@ -78,6 +78,7 @@ import type { SetupPart } from '../career/Career.ts';
 import type { HubTab } from '../ui/Menu.ts';
 import { ScreenFeed, type FeedSource } from './ScreenFeed.ts';
 import { Online, AI_LEVELS } from '../online/Online.ts';
+import { MOBILE } from '../mobile/device.ts';
 import type { RaceConfig } from '../online/net.ts';
 
 /** objects that cast shadows into the garage key light (see buildGarageLights) */
@@ -3891,7 +3892,7 @@ export class Game {
   private garageLook: { grain: number; suns: THREE.DirectionalLight[]; refresh: number; maxDyn: number; fps: number; slow: number } | null = null;
   private enterGarageLook() {
     const gfx = this.gfx;
-    const menuMax = () => Math.max(gfx.maxDynamic, Math.min(window.devicePixelRatio || 1, 1.5) / Math.max(0.01, gfx.renderer.getPixelRatio() / gfx.dynamicScale));
+    const menuMax = () => Math.max(gfx.maxDynamic, Math.min(window.devicePixelRatio || 1, MOBILE ? 1 : 1.5) / Math.max(0.01, gfx.renderer.getPixelRatio() / gfx.dynamicScale));
     if (!this.garageLook) {
       // every shadow-casting light out in the world (the sun's cascades), not the garage's own
       const suns: THREE.DirectionalLight[] = [];

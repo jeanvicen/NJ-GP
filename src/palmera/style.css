@@ -100,6 +100,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; fon
 #title .play:active { transform: translateY(3px); box-shadow: 0 2px 0 #7a2a55; }
 #title .controls { margin-top: 36px; display: grid; grid-template-columns: repeat(4, auto); gap: 6px 22px; font-size: 13px; opacity: 0.92; background: rgba(9,20,36,0.55); padding: 14px 22px; border-radius: 14px; }
 #title .controls b { color: #ffd23f; font-weight: 700; margin-right: 6px; }
+#title .games { position: absolute; left: 26px; top: 22px; padding: 9px 16px; border-radius: 20px; background: rgba(9,20,36,0.5); color: var(--cream); font-size: 14px; font-weight: 600; text-decoration: none; pointer-events: auto; }
 #title .foot { position: absolute; bottom: 14px; font-size: 12px; opacity: 0.6; letter-spacing: 1px; }
 #title .sun { position: absolute; top: 9%; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,120,0.0) 0%, rgba(255,140,100,0.0) 100%); }
 
@@ -113,3 +114,20 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; fon
 #pause button.alt { background: rgba(255,255,255,0.15); color: var(--cream); }
 #pause .hint { font-size: 12px; opacity: 0.7; }
 #jobs div { font-size: 13px; margin: 2px 0; }
+
+/* a phone: the left thumb has the bottom corner, so the map goes up, and the prompt is a button (mobile/touch.ts) */
+.njm #prompt { visibility: hidden; }
+.njm #title .controls, .njm #title .foot { display: none; }
+.njm #mini { left: 14px; top: 12px; bottom: auto; width: 126px; gap: 4px; }
+.njm #mini canvas { width: 116px; height: 116px; border-width: 3px; }
+.njm #speedo { right: 260px; bottom: 14px; padding: 6px 14px; min-width: 110px; }
+.njm #speedo .num { font-size: 30px; }
+.njm #objective .o { font-size: 14px; }
+.njm #phone { zoom: 0.62; }
+.njm #rail, .njm #garage { zoom: 0.72; }
+@media (max-height: 500px) {
+  .njm #title .logo { font-size: 76px; }
+  .njm #title .tag { font-size: 12px; }
+  .njm #title .play { margin-top: 22px; font-size: 20px; }
+  .njm #pause .side { top: 10px; right: 10px; bottom: 10px; overflow-y: auto; box-sizing: border-box; }
+}

@@ -29,6 +29,9 @@ import { BUMP, DASH_CD, GRAVITY, Marble, Mat, Mode } from './physics.ts';
 import { Stage } from './render.ts';
 import { ordinal, UI, type Row } from './ui.ts';
 import { F, F_CHEER, F_POWER, MAX_PLAYERS, PartyGuest, PartyHost, STRIDE, type CtlMsg, type Member, type NetContestant } from './net.ts';
+import { MOBILE } from '../mobile/device.ts';
+
+const MAX_RATIO = MOBILE ? 1.1 : 1.5;
 
 /**
  * Wobble Mania: a knockout show for 24 jelly beans on wooden obstacle courses — races where only
@@ -168,8 +171,8 @@ export class MarbleGame {
     root: HTMLElement,
   ) {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    this.ui = new UI(root);
+    r.setPixelRatio(Math.min(window.devicePixelRatio, MAX_RATIO));
+    this.ui = new UI(root, () => this.togglePause());
     this.bindInput();
     window.addEventListener('resize', () => this.resize());
   }
@@ -266,7 +269,13 @@ export class MarbleGame {
       if (document.pointerLockElement !== this.canvas) this.keys.delete('MouseMiddle');
     });
     this.canvas.addEventListener('pointermove', (e) => {
-      if (this.dragging && e.pointerType === 'mouse') this.yawOff -= e.movementX * 0.006;
+      if (!this.dragging) return;
+      if (e.pointerType === 'mouse') this.yawOff -= e.movementX * 0.006;
+      else {
+        this.manualCam = true;
+        this.yawOff -= e.movementX * 0.0075;
+        this.pitchOff = THREE.MathUtils.clamp(this.pitchOff + e.movementY * 0.005, -0.55, 0.9);
+      }
     });
     document.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement !== this.canvas) return;
@@ -1044,7 +1053,7 @@ export class MarbleGame {
     if (this.fpsAcc < 2) return;
     const avg = this.fpsAcc / this.fpsN;
     this.fpsAcc = this.fpsN = 0;
-    const max = Math.min(window.devicePixelRatio, 1.5);
+    const max = Math.min(window.devicePixelRatio, MAX_RATIO);
     let q = this.quality;
     if (avg > 1 / 45) q = Math.max(0.6, q - 0.15);
     else if (avg < 1 / 58) q = Math.min(1, q + 0.05);

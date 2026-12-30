@@ -158,8 +158,8 @@ export class Chopper {
     // ---- flying
     c.spin = Math.min(1, c.spin + dt * 0.5);
     const lift = c.spin > 0.85;
-    const fwd = (inp.down('KeyW') ? 1 : 0) - (inp.down('KeyS') ? 1 : 0);
-    const turn = (inp.down('KeyA') ? 1 : 0) - (inp.down('KeyD') ? 1 : 0);
+    const fwd = inp.fwd;
+    const turn = -inp.side;
     const up = (inp.down('Space') ? 1 : 0) - (inp.down('ShiftLeft') || inp.down('ShiftRight') ? 1 : 0);
     const floor = this.floor(c.pos.x, c.pos.z, c.pos.y - SKID);
     const alt = c.pos.y - SKID - floor;
