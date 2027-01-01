@@ -298,6 +298,7 @@ export class Extras {
     const flush = (s: Slotted | null) => {
       if (!s) return;
       s.mesh.count = s.n;
+      s.mesh.visible = s.n > 0;
       if (!s.n) return;
       s.mesh.instanceMatrix.needsUpdate = true;
       s.mesh.instanceMatrix.clearUpdateRanges();

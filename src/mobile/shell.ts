@@ -1,4 +1,5 @@
 import { MOBILE, WIDE } from './device.ts';
+import './lean.ts';
 
 /**
  * What makes a game page behave like an app on a phone: full screen and landscape from the first touch, the screen
@@ -11,6 +12,12 @@ html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 input, textarea { -webkit-user-select: text; user-select: text; }
 canvas { touch-action: none; }
+html.njm *, html.njm *::before, html.njm *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+#loading.done { animation: njm-gone 0s 1.5s forwards; }
+#loading.done *, #loading.done *::before, #loading.done *::after { animation: none !important; }
+/* (one pulsing dot, even on a panel that is faded out, has the page repainted over the game every frame: pulses play once) */
+html.njm body > :not(#loading):not(.njm-card) *:not([class*="spin"]), html.njm body > :not(#loading):not(.njm-card) *::before, html.njm body > :not(#loading):not(.njm-card) *::after { animation-iteration-count: 1 !important; }
+@keyframes njm-gone { to { visibility: hidden; } }
 .njm-card { position: fixed; inset: 0; z-index: 2147483000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 28px; box-sizing: border-box; text-align: center; background: #06070af2; color: #fff; font: 500 16px/1.4 system-ui, sans-serif; }
 .njm-card.on { display: flex; }
 .njm-card b { font-size: 22px; }

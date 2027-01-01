@@ -29,7 +29,7 @@ import { BUMP, DASH_CD, GRAVITY, Marble, Mat, Mode } from './physics.ts';
 import { Stage } from './render.ts';
 import { ordinal, UI, type Row } from './ui.ts';
 import { F, F_CHEER, F_POWER, MAX_PLAYERS, PartyGuest, PartyHost, STRIDE, type CtlMsg, type Member, type NetContestant } from './net.ts';
-import { MOBILE } from '../mobile/device.ts';
+import { MOBILE, pace, tiny } from '../mobile/device.ts';
 
 const MAX_RATIO = MOBILE ? 1.1 : 1.5;
 
@@ -172,6 +172,7 @@ export class MarbleGame {
   ) {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
     r.setPixelRatio(Math.min(window.devicePixelRatio, MAX_RATIO));
+    if (MOBILE) tiny.size = 0.025;
     this.ui = new UI(root, () => this.togglePause());
     this.bindInput();
     window.addEventListener('resize', () => this.resize());
@@ -1051,7 +1052,7 @@ export class MarbleGame {
     this.fpsAcc += dt;
     this.fpsN++;
     if (this.fpsAcc < 2) return;
-    const avg = this.fpsAcc / this.fpsN;
+    const avg = ((this.fpsAcc / this.fpsN) * pace.fps) / 60;
     this.fpsAcc = this.fpsN = 0;
     const max = Math.min(window.devicePixelRatio, MAX_RATIO);
     let q = this.quality;

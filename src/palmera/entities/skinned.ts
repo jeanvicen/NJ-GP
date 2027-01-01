@@ -1,3 +1,4 @@
+import { MOBILE } from '../../mobile/device.ts';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Person, loadPeople, setPeopleCore, setPeopleRest, type Look, type PeopleKit } from '../../people/Humans.ts';
@@ -79,7 +80,7 @@ export class SkinnedCrowd {
   private slots = new Map<number, Slot>();
   private t = 0;
   private reassignT = 0;
-  private readonly max = 72;
+  private readonly max = MOBILE ? 24 : 72;
   private frame = 0;
   private readonly lastCam = new THREE.Vector3();
   private readonly camFwd = new THREE.Vector3();

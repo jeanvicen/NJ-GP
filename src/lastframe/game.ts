@@ -35,7 +35,7 @@ import { Graffiti, graffitiFonts, markUp, storeSigns, trenchSigns } from './graf
 /** how thick the air is with dust, by location */
 const SHAFT_GAIN: Record<string, number> = { ward: 0.3, store: 0.3 };
 import type { Body } from './hitbox.ts';
-import { MOBILE, capTextures } from '../mobile/device.ts';
+import { MOBILE, capTextures, pace, tiny, watchShadows } from '../mobile/device.ts';
 
 interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; lean: number; flags: number; w: number }
 
@@ -244,6 +244,9 @@ export class Game {
     // (twenty 2k scans and sixty 1k ones: 1.4 GB, which no phone's browser survives)
     capTextures(r, 512);
     r.shadowMap.enabled = true;
+    watchShadows(r);
+    // (a dark building full of bottles and papers)
+    if (MOBILE) tiny.size = 0.055;
     r.shadowMap.type = THREE.PCFShadowMap;
     softShadows();
     this.post = new Post(r);
@@ -2164,7 +2167,7 @@ export class Game {
     this.fpsAcc += raw;
     this.fpsN++;
     if (this.fpsAcc < 1.6) return;
-    const fps = this.fpsN / this.fpsAcc;
+    const fps = ((this.fpsN / this.fpsAcc) * 60) / pace.fps;
     this.fpsAcc = 0;
     this.fpsN = 0;
     this.hud.fps(fps);

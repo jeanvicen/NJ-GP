@@ -1,4 +1,4 @@
-import type { Texture, WebGLRenderer } from 'three';
+import type { Material, Texture, WebGLRenderer } from 'three';
 
 /**
  * One answer, for every game, to "is this a phone or a tablet?", and what a phone's GPU is asked
@@ -20,6 +20,35 @@ export const MOBILE: boolean =
  * to fit by the browser: <meta name="viewport" data-wide="1150" …> (applied by shell.ts).
  */
 export const WIDE = Number(document.querySelector<HTMLElement>('meta[name=viewport]')?.dataset.wide ?? 0);
+/** the frame rate a phone is being held to (see lean.ts): 60, or an even 30 once it has shown it can't keep 60 */
+export const pace = { fps: 60 };
+
+/** the smallest thing drawn on a phone: its radius, as a part of half the picture's height (see lean.ts; a game full of small things raises it) */
+export const tiny = { size: 0.014 };
+
+let inShadows = false;
+/**
+ * Merged stand-ins that are only there for the shadow maps: the picture went through every triangle of them to draw
+ * nothing. On a phone their material is there while the shadows are being drawn, and not otherwise.
+ */
+export function shadowOnly<M extends Material>(m: M): M {
+  if (MOBILE) Object.defineProperty(m, 'visible', { get: () => inShadows, set() {}, configurable: true });
+  return m;
+}
+/** the renderer whose shadow pass shadowOnly() goes by */
+export function watchShadows(r: WebGLRenderer) {
+  if (!MOBILE) return;
+  const draw = r.shadowMap.render;
+  r.shadowMap.render = function (...a) {
+    inShadows = true;
+    try {
+      draw.apply(this, a);
+    } finally {
+      inShadows = false;
+    }
+  };
+}
+
 /** CSS pixels there are really there, per CSS pixel of the page: the resolution is counted in the former */
 const REAL = MOBILE && WIDE ? Math.min(1, Math.max(screen.width, screen.height) / WIDE) : 1;
 
@@ -70,7 +99,7 @@ export class PhoneRes {
     this.t += dt;
     this.n++;
     if (this.t < 1.5) return false;
-    const fps = this.n / this.t;
+    const fps = ((this.n / this.t) * 60) / pace.fps;
     this.hold -= this.t;
     this.t = this.n = 0;
     const was = this.ratio;

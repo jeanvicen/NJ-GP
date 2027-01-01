@@ -894,6 +894,8 @@ export async function loadWorld(r: THREE.WebGLRenderer, progress: (f: number, wh
     const box3 = new THREE.Box3(), size3 = new THREE.Vector3();
     for (const [key, list] of byCell) {
       const id = key.split('@')[0];
+      // (phones do without what lies about on the floor: paper, flakes of plaster, bottles — a third of everything drawn, and nothing to hide behind)
+      if (MOBILE && /\|(litter|plaster|debris|bottles|tile)_/.test(id)) continue;
       const src = byId.get(id) ?? byId.get(id.replace(/[.\s|+]/g, '_')) ?? byId.get(id.replace(/[.\s|+]/g, ''));
       if (!src) {
         console.warn('[lastframe] no unit', id);
@@ -960,7 +962,7 @@ export async function loadWorld(r: THREE.WebGLRenderer, progress: (f: number, wh
       group.add(mesh);
       const bs = mesh.geometry.boundingSphere!;
       // the small stuff is nothing from the far end of the building
-      if (w.small) vegCells.push({ mesh: mesh as unknown as THREE.InstancedMesh, x: bs.center.x, z: bs.center.z, reach: 38 + bs.radius });
+      if (w.small) vegCells.push({ mesh: mesh as unknown as THREE.InstancedMesh, x: bs.center.x, z: bs.center.z, reach: (MOBILE ? 8 : 38) + bs.radius });
     }
   }
   // what's planted: blocks of the map, each drawn only when it's in view, swaying

@@ -1,3 +1,4 @@
+import { MOBILE } from '../../mobile/device.ts';
 import * as THREE from 'three';
 import { SunLight } from 'three/examples/jsm/lights/SunLight.js';
 import { SunLightShadow } from 'three/examples/jsm/lights/SunLightShadow.js';
@@ -329,7 +330,8 @@ export function createSun(): SunRig {
   const shadow = new FocusSunShadow();
   sun.shadow.dispose();
   sun.shadow = shadow;
-  sun.castShadow = true;
+  // (phones: no sun shadows; the cars keep the contact shadow under them)
+  sun.castShadow = !MOBILE;
   shadow.mapSize.set(2048, 2048);
   shadow.bias = -0.00008;
   shadow.normalBias = 0.035;

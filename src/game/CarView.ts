@@ -1,3 +1,4 @@
+import { MOBILE } from '../mobile/device.ts';
 import * as THREE from 'three';
 import { newTyreLook, type CarRig, type TyreLook } from '../car/CarModel.ts';
 import type { CarPhysics } from '../sim/CarPhysics.ts';
@@ -98,7 +99,7 @@ export class CarView {
 
     // (distance as it looks on screen: a long lens brings a far car close, a wide one pushes it away)
     const d = camPos.distanceTo(this.pos) * CarView.lodScale;
-    const want: 0 | 1 | 2 = isPlayer || d < 13 ? 0 : d < 75 ? 1 : 2;
+    const want: 0 | 1 | 2 = (isPlayer && !MOBILE) || d < 13 ? 0 : d < 75 ? 1 : 2;
     if (want !== this.detail) {
       this.detail = want;
       rig.setDetail(want);

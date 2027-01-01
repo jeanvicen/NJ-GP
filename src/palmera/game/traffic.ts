@@ -1,4 +1,5 @@
 // AI traffic following the road graph, traffic lights, parked cars.
+import { MOBILE } from '../../mobile/device.ts';
 import * as THREE from 'three';
 import { box, cyl, merge } from '../core/geo';
 import { clamp, pick, wrapAngle } from '../core/math';
@@ -297,7 +298,7 @@ function randomType(): CarType {
 }
 
 export class Traffic {
-  maxCars = 46;
+  maxCars = MOBILE ? 22 : 46;
   // traffic is kept within ~150 m of you so the streets you see are busy (the same 46 cars used to spread over 290 m)
   radius = 150;
   private parked = new Map<number, Vehicle>();

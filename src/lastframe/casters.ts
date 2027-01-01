@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PRE } from './post.ts';
+import { shadowOnly } from '../mobile/device.ts';
 
 /**
  * What stands still, as the shadow maps and the depth pass want it: nothing but where it is.
@@ -17,7 +18,7 @@ interface Soup {
   idx: number[];
 }
 
-const HIDDEN = (side: THREE.Side) => new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthFunc: THREE.NeverDepth, side });
+const HIDDEN = (side: THREE.Side) => shadowOnly(new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthFunc: THREE.NeverDepth, side }));
 
 function mesh(s: Soup, mat: THREE.Material): THREE.Mesh {
   const g = new THREE.BufferGeometry();

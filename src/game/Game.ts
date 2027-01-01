@@ -78,7 +78,7 @@ import type { SetupPart } from '../career/Career.ts';
 import type { HubTab } from '../ui/Menu.ts';
 import { ScreenFeed, type FeedSource } from './ScreenFeed.ts';
 import { Online, AI_LEVELS } from '../online/Online.ts';
-import { MOBILE } from '../mobile/device.ts';
+import { MOBILE, pace } from '../mobile/device.ts';
 import type { RaceConfig } from '../online/net.ts';
 
 /** objects that cast shadows into the garage key light (see buildGarageLights) */
@@ -2510,7 +2510,12 @@ export class Game {
     }
 
     if (this.state === 'race' || this.state === 'intro') {
-      this.hud.update(dt, race);
+      // (phones: 15 times a second; each redraw of the panels costs more than the scene)
+      this.hudT += dt;
+      if (!MOBILE || this.hudT >= 1 / 15) {
+        this.hud.update(this.hudT, race);
+        this.hudT = 0;
+      }
       this.effects(dt);
       this.speedFx();
     } else if (this.state === 'celebration') {
@@ -3367,12 +3372,13 @@ export class Game {
   }
 
   private dashT = 0;
+  private hudT = 0;
   private readonly visor: HTMLDivElement;
   private visorOn = false;
   private syncAllViews(dt: number, ghosts?: CarPhysics[]) {
     // (Low / Medium: the other cars drop to their lighter models sooner — 20 near-detail cars are ~700 k
     // triangles and ~350 draws; a slower GPU spends them where you can't tell)
-    const lodQ = this.gfx.qualityLevel === 'low' ? 2.2 : this.gfx.qualityLevel === 'medium' ? 1.4 : 1;
+    const lodQ = MOBILE ? 4.5 : this.gfx.qualityLevel === 'low' ? 2.2 : this.gfx.qualityLevel === 'medium' ? 1.4 : 1;
     CarView.lodScale = (lodQ * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2)) / Math.tan(THREE.MathUtils.degToRad(25));
     this.camPos.copy(this.camera.position);
     const onboardEye = INSIDE_CAR[this.cams.view] === true;
@@ -4486,7 +4492,7 @@ export class Game {
     aq.t += dt;
     aq.frames++;
     if (aq.t < 0.5) return;
-    const fps = aq.frames / aq.t;
+    const fps = ((aq.frames / aq.t) * 60) / pace.fps;
     aq.t = 0;
     aq.frames = 0;
     const g = this.gfx.takeGpuSamples();

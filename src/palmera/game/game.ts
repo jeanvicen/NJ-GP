@@ -59,7 +59,7 @@ import { Fireworks } from './fireworks';
 import { Phone } from '../ui/phone';
 import { Rain } from '../world/rain';
 import { detailUniforms } from '../render/detail';
-import { MOBILE, capTextures } from '../../mobile/device.ts';
+import { MOBILE, capTextures, pace, tiny } from '../../mobile/device.ts';
 
 export type Mode = 'title' | 'play' | 'paused';
 
@@ -166,7 +166,9 @@ export class Game {
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.toneMapping = THREE.NoToneMapping; // AgX in the post chain
     this.renderer.shadowMap.enabled = true;
+    if (MOBILE) tiny.size = 0.03;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.autoUpdate = !MOBILE;
     this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 2600);
     // layer 1: the shadow stand-ins (world/city.ts) - three casts shadows only from layers this camera sees
     this.camera.layers.enable(1);
@@ -1176,7 +1178,10 @@ export class Game {
     this.render();
   }
 
+  private frameN = 0;
   private render() {
+    // (phones: the shadows are redrawn every other frame)
+    if (MOBILE) this.renderer.shadowMap.needsUpdate = ++this.frameN % 2 === 0;
     this.post.shafts.set(this.camera, this.sky.sunDir, this.sky.sunColor, this.sky.day, this.sky.sunset);
     Marker.fadeNear();
     // speed blur from about 50 mph, full by 110
@@ -1197,7 +1202,7 @@ export class Game {
     this.prTimer += dt;
     this.prFrames++;
     if (this.prTimer < 1) return;
-    const fps = this.prFrames / this.prTimer;
+    const fps = ((this.prFrames / this.prTimer) * 60) / pace.fps;
     this.prTimer = 0;
     this.prFrames = 0;
     if (document.hidden) return;

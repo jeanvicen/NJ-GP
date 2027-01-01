@@ -24,6 +24,7 @@
  * updatePlayer()/updateOpponents()/update(dt) every frame. All methods are no-ops before init.
  * `new GameAudio({ context: offlineCtx })` renders the same graph offline (see src/dev/audio.ts).
  */
+import { MOBILE } from '../mobile/device.ts';
 import { type AudioBuffers, biquad, chain, clamp, gainNode, loopSource, makeBuffers, setT, softClipCurve } from './audio/dsp.ts';
 import { createEngineSource, type EngineMix, loadEngineWorklet, OpponentVoice, PlayerEngine } from './audio/engine.ts';
 import { beepSound, CarFx, type CarFxMix, Crowd, impactSound, explosionSound, radioSound, uiSound, WeatherSound } from './audio/fx.ts';
@@ -129,7 +130,7 @@ const VIEWS: Record<AudioView, ViewMix> = {
   },
 };
 
-const OPP_VOICES = 4;
+const OPP_VOICES = MOBILE ? 2 : 4;
 const C_SOUND = 343;
 
 function isRealtime(ctx: BaseAudioContext): ctx is AudioContext {
@@ -368,12 +369,21 @@ export class GameAudio {
     // (loading: the main thread stalls for seconds while the world is built — schedule far ahead)
     this.music.setLookahead(this.scene === 'loading' ? 6 : 0.8);
     this.music.setPlaying(sc.music);
+    if (MOBILE) this.patchMusic(sc.music);
     if (this.scene === 'flashback' && prev !== 'flashback') this.rewindSound(now);
     // always re-assert the volume (cheap, and the one thing that must never be left wrong)
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(this.vol, now, 0.03);
     this.musicVolG.gain.cancelScheduledValues(now);
     this.musicVolG.gain.setTargetAtTime(this.musicVol, now, 0.05);
+  }
+
+  private musicOff = 0;
+  /** (phones) music that isn't playing is unplugged: silent nodes cost the audio thread as much as loud ones */
+  private patchMusic(on: boolean): void {
+    clearTimeout(this.musicOff);
+    if (on) this.musicVolG.connect(this.master);
+    else this.musicOff = window.setTimeout(() => this.musicVolG.disconnect(), 4000);
   }
 
   /** Make sure a realtime context is running and un-faded (unless the tab is hidden). */
@@ -613,7 +623,7 @@ export class GameAudio {
     this.pushPlayer(now);
 
     // ambience
-    this.field.set(this.farCars, dt, now);
+    if (!MOBILE) this.field.set(this.farCars, dt, now);
     this.trees.set(SCENES[this.scene].amb, this.wind, now);
     // reflections belong to the car's surroundings: not from a trackside tv camera
     if (this.view === 'tv') this.walls.set(60, 60, false, now);

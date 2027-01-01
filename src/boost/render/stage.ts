@@ -3,7 +3,7 @@ import { BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, Ef
 import { N8AOPostPass } from 'n8ao';
 import { GradeEffect } from '../../marbles/post-grade.ts';
 import { MAPS, TIMES, type MapLook, type TimeLook } from './looks.ts';
-import { MOBILE } from '../../mobile/device.ts';
+import { pace, MOBILE } from '../../mobile/device.ts';
 
 /**
  * The renderer and the night: a floodlit stadium under a deep sky. One key light (high, from the
@@ -360,7 +360,7 @@ export class Stage {
   private adapt(dt: number): void {
     // (a frame over 100 ms is a hitch or a throttled background window, not the GPU's pace)
     if (!this.autoQuality || dt > 0.1) return;
-    this.frameAvg += (dt * 1000 - this.frameAvg) * 0.05;
+    this.frameAvg += ((dt * 1000 * pace.fps) / 60 - this.frameAvg) * 0.05;
     if (this.frameAvg > 21) {
       this.slow += dt;
       this.fast = 0;

@@ -1,4 +1,5 @@
 // Pedestrians walking the sidewalks around blocks, crossing streets and fleeing from danger.
+import { MOBILE } from '../../mobile/device.ts';
 import { Human } from '../entities/humans';
 import { pick } from '../core/math';
 import { BEACH, ISLAND, groundAt, isWater, type Block } from '../world/map';
@@ -80,7 +81,7 @@ export class Peds {
       const d = Math.hypot(h.pos.x - p.x, h.pos.z - p.z);
       if ((d > 140 && !g.inView(h.pos.x, h.pos.y + 1, h.pos.z)) || d > 240 || (h.dead && h.deadT > 40)) g.removeNpc(h);
     }
-    const target = g.sky.night > 0.6 ? 40 : 88;
+    const target = (g.sky.night > 0.6 ? 40 : 88) * (MOBILE ? 0.35 : 1);
     this.spawnT -= dt;
     if (this.spawnT <= 0 && this.count < target) {
       this.spawnT = g.settled ? 0.05 : 0;

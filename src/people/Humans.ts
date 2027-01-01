@@ -1,3 +1,4 @@
+import { MOBILE } from '../mobile/device.ts';
 import * as THREE from 'three';
 import { NOISE_GLSL, LIGHT_GLOBALS, CLOTH_WHITE_MAX, peopleLightsChunk, skinColor } from './shading.ts';
 import { rbIndex, loadAvatar, loadAnims, retarget, atlasHalf, mergeParts, type RbAvatar, type RbClips, type AvatarMeta } from './rocketbox.ts';
@@ -1186,9 +1187,11 @@ export class Person {
       const dm = hairDepthMaterial(asset.head.hairMap);
       this.owned.push(dm);
       hm.customDepthMaterial = dm;
-      const sm = attach(asset.hair, soft, false);
-      sm.name = 'person-hair-soft';
-      sm.renderOrder = 2;
+      if (!MOBILE) {
+        const sm = attach(asset.hair, soft, false);
+        sm.name = 'person-hair-soft';
+        sm.renderOrder = 2;
+      }
     }
     const headBone = asset.lm.joint.Head;
     if (look.cap) {

@@ -1,4 +1,5 @@
 import type { Venue } from './worldmap.ts';
+import { MOBILE } from '../../mobile/device.ts';
 import { bleedAlpha } from '../../core/alphaBleed.ts';
 import * as THREE from 'three';
 import { MeshBuilder, srgb } from './geom.ts';
@@ -871,7 +872,7 @@ export function buildGrandstands(layout: Layout, track: Track, map: WorldMap): G
       // denser near the fence, thinning up the bank
       for (let q = 0; q < 3; q++) {
         const u = Math.pow(r(), 1.7);
-        if (r() > b.density * (1 - u * 0.6)) continue;
+        if (r() > b.density * (MOBILE ? 0.4 : 1) * (1 - u * 0.6)) continue;
         const lat = b.side * (lo + 0.8 + u * (hi - lo - 1.6));
         track.point(s + (r() - 0.5) * 0.6, lat, 0, p);
         const y = map.height(p.x, p.z);
