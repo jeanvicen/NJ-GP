@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAEffect, RenderPass, SMAAEffect, SMAAPreset, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
+import { BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAEffect, RenderPass, SMAAEffect, SMAAPreset, ToneMappingEffect, ToneMappingMode, VignetteEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { GradeEffect } from '../../marbles/post-grade.ts';
 import { MAPS, TIMES, type MapLook, type TimeLook } from './looks.ts';
+import { MOBILE } from '../../mobile/device.ts';
 
 /**
  * The renderer and the night: a floodlit stadium under a deep sky. One key light (high, from the
@@ -18,10 +19,12 @@ import { MAPS, TIMES, type MapLook, type TimeLook } from './looks.ts';
  * and a watchdog that finds the frame pure black falls back to a plain render without post.
  */
 
-/** max/min return the other operand for NaN on D3D11 and desktop GL, so this flushes NaN and inf */
+/** flushes NaN and inf: by comparison, which is always false for NaN (what max/min return for one is up to the GPU, and the phones' and
+ * the software one hand the NaN back: a black square over the picture once the bloom has spread it).
+ * SRC, not the default blend: that one is mix(input, output, 1), and NaN times 0 is NaN again */
 class SanitizeEffect extends Effect {
   constructor() {
-    super('SanitizeEffect', 'void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){ outputColor = vec4(min(max(inputColor.rgb, vec3(0.0)), vec3(64.0)), clamp(inputColor.a, 0.0, 1.0)); }');
+    super('SanitizeEffect', 'void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor){ vec4 c = inputColor; outputColor = vec4(c.r > 0.0 ? min(c.r, 64.0) : 0.0, c.g > 0.0 ? min(c.g, 64.0) : 0.0, c.b > 0.0 ? min(c.b, 64.0) : 0.0, c.a >= 0.0 ? min(c.a, 1.0) : 1.0); }', { blendFunction: BlendFunction.SRC });
   }
 }
 
@@ -130,6 +133,8 @@ export class Stage {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     this.gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
     if (/intel|mali|adreno|powervr|swiftshader|llvmpipe|microsoft basic/i.test(this.gpu)) this.quality = 1;
+    // (a phone, whoever made its GPU: no ambient occlusion)
+    if (MOBILE) this.quality = 0;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
@@ -158,7 +163,7 @@ export class Stage {
     key.position.copy(KEY_DIR).multiplyScalar(120);
     key.target.position.set(0, 0, 0);
     key.castShadow = true;
-    const sz = 2048;
+    const sz = MOBILE ? 1024 : 2048;
     key.shadow.mapSize.set(sz, sz);
     const cam = key.shadow.camera;
     cam.left = -48;
@@ -322,7 +327,7 @@ export class Stage {
   resize(): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const pr = Math.min(window.devicePixelRatio, this.quality === 2 ? 2 : 1) * this.scale * (this.quality === 0 ? 0.7 : 1);
+    const pr = Math.min(window.devicePixelRatio, this.quality === 2 ? 2 : 1) * this.scale * (this.quality === 0 && !MOBILE ? 0.7 : 1);
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h, false);
@@ -340,6 +345,7 @@ export class Stage {
 
   render(dt: number): void {
     if (this.lost) return;
+    this.adapt(dt);
     this.skyU.uTime.value += dt;
     (this.lens.uniforms.get('uSpeed') as THREE.Uniform).value = this.speed;
     (this.lens.uniforms.get('uTime') as THREE.Uniform).value = this.skyU.uTime.value;
@@ -348,6 +354,10 @@ export class Stage {
       this.renderer.render(this.scene, this.camera);
     } else this.composer.render(dt);
     this.watch(dt);
+  }
+
+  /** the resolution follows the frame rate (before the draw: resizing after it clears the finished frame to black) */
+  private adapt(dt: number): void {
     // (a frame over 100 ms is a hitch or a throttled background window, not the GPU's pace)
     if (!this.autoQuality || dt > 0.1) return;
     this.frameAvg += (dt * 1000 - this.frameAvg) * 0.05;

@@ -1,4 +1,5 @@
 import type { QualityLevel } from './Renderer.ts';
+import { MOBILE } from '../mobile/device.ts';
 
 /**
  * Which graphics level a first visit starts on, from what the browser says about the machine.
@@ -29,8 +30,7 @@ export function deviceTier(): DeviceTier {
   const cores = nav.hardwareConcurrency || 4;
   const mem = nav.deviceMemory ?? 8;
   const ua = navigator.userAgent;
-  // (an iPad reports itself as a Mac; it has a touch screen)
-  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const mobile = MOBILE;
   const software = /swiftshader|llvmpipe|softpipe|basic render|microsoft basic|software/i.test(gpu);
   const appleSilicon = !mobile && /apple m\d|apple gpu/i.test(gpu) && /Macintosh/.test(ua);
   const discrete = /nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|radeon \(tm\) rx|arc\(tm\) a|arc a\d/i.test(gpu);

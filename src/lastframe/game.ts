@@ -35,6 +35,7 @@ import { Graffiti, graffitiFonts, markUp, storeSigns, trenchSigns } from './graf
 /** how thick the air is with dust, by location */
 const SHAFT_GAIN: Record<string, number> = { ward: 0.3, store: 0.3 };
 import type { Body } from './hitbox.ts';
+import { MOBILE, capTextures } from '../mobile/device.ts';
 
 interface Snap { t: number; x: number; y: number; z: number; yaw: number; pitch: number; lean: number; flags: number; w: number }
 
@@ -109,6 +110,7 @@ function softShadows() {
 
 /** a first guess from the name of the graphics card; the frame rate corrects it within a few seconds either way */
 function guessTier(r: THREE.WebGLRenderer) {
+  if (MOBILE) return 0;
   let s = '';
   try {
     const gl = r.getContext();
@@ -239,6 +241,8 @@ export class Game {
   constructor(canvas: HTMLCanvasElement) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
     r.setPixelRatio(1);
+    // (twenty 2k scans and sixty 1k ones: 1.4 GB, which no phone's browser survives)
+    capTextures(r, 512);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     softShadows();
@@ -715,7 +719,8 @@ export class Game {
     LF.sunQ.value = this.tier >= 1 ? 1 : 0;
     // laying the depth down first saves shading what ends up hidden, and costs every solid thing a second draw: short of
     // the top level only the building itself goes down first, which is most of the saving for a twentieth of the draws
-    this.post.depthFirst = this.tier >= 3 ? 2 : 1;
+    // (a phone's GPU works out what is hidden by itself, tile by tile: there the second draw is all cost)
+    this.post.depthFirst = MOBILE ? 0 : this.tier >= 3 ? 2 : 1;
     if (this.sunIn) this.sunIn.every = this.tier >= 1 ? 1 : 2;
     this.settle = 2;
     this.resize();

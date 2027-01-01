@@ -2,6 +2,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { clamp, lerp, smoothstep } from '../core/math';
+import { MOBILE } from '../../mobile/device.ts';
 
 /**
  * The sky: real sky photos (Poly Haven HDRIs, CC0) for afternoon, golden hour and dusk, blended by
@@ -243,7 +244,7 @@ export class SkySystem {
     this.light = new THREE.DirectionalLight(0xffffff, 3);
     this.light.castShadow = true;
     const s = this.light.shadow;
-    s.mapSize.set(4096, 4096);
+    s.mapSize.setScalar(MOBILE ? 1536 : 4096);
     s.camera.left = -this.shadowSize;
     s.camera.right = this.shadowSize;
     s.camera.top = this.shadowSize;

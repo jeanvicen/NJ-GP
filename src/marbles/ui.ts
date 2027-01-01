@@ -1,4 +1,5 @@
 import { POOL, ROUNDS } from './courses.ts';
+import { MOBILE } from '../mobile/device.ts';
 /** The show's screens and HUD (DOM over the canvas). */
 
 const h = (tag: string, cls = '', html = '') => {
@@ -42,7 +43,9 @@ export class UI {
   private bannerT = 0;
   touch: { x: number; y: number; jump: boolean; dash: boolean; grab: boolean; hold: boolean } | null = null;
 
-  constructor(private root: HTMLElement) {
+  private touchEl: HTMLElement | null = null;
+
+  constructor(private root: HTMLElement, private onPause: () => void) {
     this.tagsEl = this.layer('mm-tags');
     this.hudEl = this.layer('mm-hud mm-hide');
     this.hudEl.innerHTML = `
@@ -55,13 +58,14 @@ export class UI {
     this.progEl = this.hudEl.querySelector('.mm-prog') as HTMLElement;
     this.cardEl = this.layer('mm-card mm-hide');
     this.countEl = this.layer('mm-count mm-hide');
+    // (under the cards and the menus)
+    if (MOBILE || matchMedia('(pointer: coarse)').matches) this.touchControls();
     this.bannerEl = this.layer('mm-banner mm-hide');
     this.menuEl = this.layer('mm-menu mm-hide');
     this.resultsEl = this.layer('mm-results mm-hide');
     this.pauseEl = this.layer('mm-pause mm-hide');
     this.lobbyEl = this.layer('mm-lobby mm-hide');
     this.noteEl = this.layer('mm-note mm-hide');
-    if (matchMedia('(pointer: coarse)').matches) this.touchControls();
   }
 
   private layer(cls: string) {
@@ -407,6 +411,7 @@ export class UI {
   hud(show: boolean) {
     this.hudEl.classList.toggle('mm-hide', !show);
     this.tagsEl.classList.toggle('mm-hide', !show);
+    this.touchEl?.classList.toggle('mm-hide', !show);
   }
   hudData(o: { title: string; status: string; pos?: number; total?: number; posNote?: string; timer?: string; dash: number; spectate?: string; race: boolean; keys: boolean }) {
     const q = (k: string) => this.hudEl.querySelector(`[data-k=${k}]`) as HTMLElement;
@@ -508,7 +513,11 @@ export class UI {
   private touchControls() {
     const t: { x: number; y: number; jump: boolean; dash: boolean; grab: boolean; hold: boolean } = { x: 0, y: 0, jump: false, dash: false, grab: false, hold: false };
     this.touch = t;
-    const layer = this.layer('mm-touch');
+    const layer = (this.touchEl = this.layer('mm-touch mm-hide'));
+    const pause = h('button', 'mm-tpause', 'II');
+    pause.setAttribute('aria-label', 'Pause');
+    pause.addEventListener('click', () => this.onPause());
+    layer.appendChild(pause);
     const stick = h('div', 'mm-stick');
     const knob = h('i');
     stick.appendChild(knob);

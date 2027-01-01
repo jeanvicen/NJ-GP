@@ -251,7 +251,7 @@ export class Hud {
     const mins = Math.round(all.reduce((a, c) => a + c.len, 0) / 60);
     const rec: [string, string][] = [['Cases', String(all.length)], ['Won', String(w)], ['K / D', all.length ? (k / Math.max(1, d)).toFixed(2) : '0.00'], ['On camera', `${mins} min`]];
     m.innerHTML = `${this.viewer()}<div class="home">
-        <div class="h-top"><div class="mast"><i class="dot"></i>REC<span>Evidence console</span></div></div>
+        <div class="h-top"><div class="mast"><i class="dot"></i>REC<span>Evidence console</span></div><a class="h-games" href="./?pick">&#8592; All games</a></div>
         <div class="h-main">
           <h1>Last Frame</h1>
           <p class="tag">Everything you see is what the camera saw.</p>

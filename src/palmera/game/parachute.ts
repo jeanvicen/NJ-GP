@@ -89,8 +89,8 @@ export class Parachute {
     }
     // input relative to the camera
     const cy = g.playerCtl.camYaw;
-    const f = (inp.down('KeyW') ? 1 : 0) - (inp.down('KeyS') ? 1 : 0);
-    const s = (inp.down('KeyD') ? 1 : 0) - (inp.down('KeyA') ? 1 : 0);
+    const f = inp.fwd;
+    const s = inp.side;
     if (this.state === 'fall') {
       p.sky = 1;
       // tracking: lean the way you want to go

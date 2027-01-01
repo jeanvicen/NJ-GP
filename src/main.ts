@@ -20,6 +20,7 @@ import { preloadPixels } from './core/pixelCache.ts';
 import { loadAsphaltScan } from './world/trackside/textures.ts';
 import { BRAND_FONTS, loadBrandArt } from './world/brands.ts';
 import { loadTreeKit } from './world/env/treeproto.ts';
+import { raceTouch } from './game/touch.ts';
 
 // boot milestones on the performance timeline (tools/loadbench.mjs reads them: ms since navigation)
 performance.mark('apex:main');
@@ -101,6 +102,7 @@ const painted = new Promise<void>((r) => {
 });
 const game = await painted.then(() => new Game(canvas, ui));
 window.__game = game;
+raceTouch(game);
 
 game
   .boot((f, s) => {

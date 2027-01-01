@@ -1,12 +1,15 @@
+import '../mobile/shell.ts';
 import * as THREE from 'three';
 import { LF } from './lighting.ts';
 import { Game } from './game.ts';
 import { capture } from './capture.ts';
+import { officerTouch } from './touch.ts';
 
 async function boot() {
   const canvas = document.getElementById('gl') as HTMLCanvasElement;
   const g = new Game(canvas);
   g.hud.applyPrefs();
+  officerTouch(g);
   const q = new URLSearchParams(location.search);
   if (q.has('dev')) g.autoInput = true;
   if (q.has('dev') && q.has('nodraw')) g.noDraw = true;

@@ -23,6 +23,7 @@ import { AutoExposure } from './autoExposure';
 import { OnboardEffect } from './onboard';
 import { HAZE_CARS, HeatHazeEffect } from './heatHaze';
 import { TAAPass, TAA_JITTER } from './taa';
+import { MOBILE, capTextures } from '../mobile/device.ts';
 
 export { MOTION_CARS };
 
@@ -1144,6 +1145,8 @@ export class Renderer {
       depth: true,
       logarithmicDepthBuffer: false,
     });
+    // (a whole grid's liveries and a circuit: 1024 is still ~500 MB. Only a phone that says it has the memory gets that; iPhones don't say)
+    capTextures(this.renderer, ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) >= 8 ? 1024 : 512);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.shadowMap.enabled = true;
@@ -1512,14 +1515,12 @@ export class Renderer {
     // the edges, the fences, the far kerbs and the tree crowns resolve as on a 4K capture)
     this.renderScale = { low: Math.min(dpr, 1) * 0.75, medium: Math.min(dpr, 1), high: Math.min(dpr, 1), ultra: Math.min(dpr, 1.5), tuned: Math.min(Math.max(dpr, 1.5), 2) }[q];
     // Phone GPUs have a much tighter framebuffer budget than desktop GPUs. Keep every mobile
-    // graphics preset under a conservative internal resolution ceiling; the canvas still scales
-    // to the viewport, while the multi-pass post stack allocates substantially smaller targets.
+    // graphics preset at a conservative starting resolution, and let the dynamic scale climb to one
+    // pixel per CSS pixel on the phones that hold the frame rate.
     // This is intentionally mobile-only: desktop renderScale and quality behavior stay unchanged.
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    if (mobile) this.renderScale = Math.min(this.renderScale, 0.65);
-    const ceiling = mobile
-      ? this.renderScale
+    if (MOBILE) this.renderScale = Math.min(this.renderScale, 0.7);
+    const ceiling = MOBILE
+      ? Math.min(dpr, 1)
       : { low: this.renderScale, medium: this.renderScale, high: Math.min(dpr, 1.5), ultra: Math.min(dpr, 2), tuned: Math.min(Math.max(dpr * 1.25, 1.75), 2.5) }[q];
     this.maxDynamic = ceiling / this.renderScale;
     this.minDynamic = { low: 0.5, medium: 0.65, high: 0.8, ultra: 0.8, tuned: 0.85 }[q];

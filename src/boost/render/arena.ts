@@ -54,9 +54,11 @@ float bbHex(vec2 p){ p = abs(p); vec2 q = vec2(p.x*1.1547, p.y + p.x*0.57735);
   float ca = step(1., v), cb = step(2., v); vec2 ma = step(pf.xy, pf.yx);
   float e = dot(ma, 1.0 - pf.yx + ca*(pf.x+pf.y-1.0) + cb*(pf.yx-2.0*pf.xy));
   return e; }
-// a height's screen-space slope turned into a perturbed normal (three's bump mapping, inlined)
+// a height's screen-space slope turned into a perturbed normal (three's bump mapping, inlined). Where the slope has no length
+// the surface's own normal stands: one NaN here went into the stadium's reflection, and from there blackened every car and the ball
 vec3 bbBump(vec3 sp, vec3 sn, vec2 dh, float fd){ vec3 sx = dFdx(sp), sy = dFdy(sp); vec3 r1 = cross(sy, sn), r2 = cross(sn, sx);
-  float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); return normalize(abs(det) * sn - g); }
+  float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); vec3 n = abs(det) * sn - g; float l = dot(n, n);
+  return l > 0.0 ? n * inversesqrt(l) : sn; }
 float bbHexEdge(vec2 p){ vec2 s = vec2(1.0, 1.7320508); vec2 a = mod(p, s) - s*0.5; vec2 b = mod(p - s*0.5, s) - s*0.5;
   vec2 g = dot(a,a) < dot(b,b) ? a : b; g = abs(g); return 0.5 - max(dot(g, normalize(s)), g.x); }
 // caustics: two drifting layers of a warped sine lattice, bright where the folds bunch up

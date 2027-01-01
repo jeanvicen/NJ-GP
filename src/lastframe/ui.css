@@ -445,3 +445,17 @@
 @media (max-height: 640px) { .h-main h1 { font-size: 56px; } .h-name { display: none; } .h-maps img { display: none; } }
 @media (prefers-reduced-motion: reduce) { .h-main { animation: none; } }
 .menu > .viewer:first-child .transport, .menu > .viewer:first-child .stamp { z-index: 2; }
+
+/* a phone: the prompt is a button (mobile/touch.ts), and there is no keyboard to hint at */
+.h-games { color: var(--ink); font: 400 12px var(--mono); text-decoration: none; padding: 10px 14px; border: 1px solid rgba(231,231,226,.3); border-radius: 4px; }
+.njm .prompt .acts, .njm .hint, .njm kbd { visibility: hidden; }
+.njm .njt-prompt kbd { visibility: visible; }
+.njm .pause .keys { display: none; }
+/* (the plan stands clear of the thumb's buttons) */
+.njm .tmap { right: 350px; top: 56px; width: 190px; }
+.njm .center { right: 45%; }
+.njm .center small { white-space: normal; max-width: 38vw; margin-left: auto; margin-right: auto; }
+.njm .center.kill { right: 0; }
+.njm .tmap span { display: none; }
+.h-top { display: flex; align-items: center; gap: 24px; }
+@media (max-height: 500px) { .njm .home, .njm .rail { zoom: 0.72; } .njm .h-loc { margin-bottom: 0; } }

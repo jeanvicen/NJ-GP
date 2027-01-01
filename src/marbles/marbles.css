@@ -347,3 +347,15 @@ body.mk-on .mm-pos small{font-size:13px;opacity:.72}
 .mk-report dt{font-family:var(--mm-body);font-size:11px;font-weight:700;opacity:.72}
 .mk-report dd{margin:0;font-size:21px;font-variant-numeric:tabular-nums}
 @media (max-width:760px),(max-height:520px){.mk-map{width:104px;height:104px;top:52px;right:8px}.mk-gauge{transform:scale(.58);transform-origin:right top;right:10px;bottom:auto;top:160px}.mk-drift{bottom:14px}.mk-tow{bottom:34px}.mk-help,.mk-board{display:none}.mk-report dl{gap:12px}.mk-report dd{font-size:16px}.mk-launch{font-size:14px;white-space:normal;width:82vw;text-align:center}body.mk-on .mm-pos{font-size:40px;min-width:96px;padding:6px 12px}.mk-lapbox{top:76px;min-width:96px;padding:5px 12px 8px}.mk-now{font-size:16px}.mk-lap b{font-size:24px}}
+
+/* a phone lying down: everything on one screen, above the fold */
+.mm-tpause { position: absolute; right: 14px; top: 10px; width: 46px; height: 46px; border: 0; border-radius: 50%; pointer-events: auto; font-family: var(--mm-display); font-size: 16px; color: var(--mm-ink); background: rgba(255, 248, 236, 0.85); }
+.njm .mm-keys { display: none; }
+@media (max-height: 500px) {
+  .njm .mm-menu .mm-title { font-size: 44px; }
+  .njm .mm-tag, .njm .mm-show, .njm .mm-help, .njm .mm-level-b { display: none; }
+  .njm .mm-picker, .njm .mm-name, .njm .mm-level, .njm .mm-actions { margin-top: 8px; margin-bottom: 0; }
+  .njm .mm-stick { width: 128px; height: 128px; left: 26px; bottom: 22px; }
+  .njm .mm-tbtn.j { width: 84px; height: 84px; }
+  .njm .mm-pause h2 { font-size: 34px; margin: 0; }
+}

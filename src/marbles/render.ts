@@ -14,6 +14,7 @@ import { GradeEffect } from './post-grade.ts';
 import { TAAPass } from './post-taa.ts';
 import { paintMaterial, Pattern } from './shaders.ts';
 import { beanStatue, OUTFITS } from './bean.ts';
+import { MOBILE } from '../mobile/device.ts';
 
 /**
  * The stage everything plays on: the light (the sun with its two shadow cascades, the sky light,
@@ -52,6 +53,7 @@ export class Stage {
   quality = 2;
   /** false when ?gfx= pinned the quality */
   autoQuality = true;
+  private frameN = 1;
   private frameT = 0;
   private slowT = 0;
   private settleT = 0;
@@ -118,6 +120,7 @@ export class Stage {
     this.scene.add(this.ambient.points);
     this.setBiome(BIOMES.candy);
     const gfx = new URLSearchParams(location.search).get('gfx');
+    if (MOBILE && !gfx) this.setQuality(0);
     if (gfx) {
       this.autoQuality = false;
       this.setQuality(gfx === 'low' ? 0 : gfx === 'medium' ? 1 : 2);
@@ -273,6 +276,11 @@ export class Stage {
    */
   render(focus: THREE.Vector3) {
     this.watch();
+    // (a phone draws the shadows every other frame: they are more than half of what there is to draw)
+    if (MOBILE) {
+      this.renderer.shadowMap.autoUpdate = false;
+      this.renderer.shadowMap.needsUpdate = (this.frameN = (this.frameN + 1) % 2) === 0;
+    }
     // (not before the sun's shadow map exists: the mirror doesn't draw it, and three has no stand-in)
     if (this.sun.shadow.map) this.mirror.render(this.renderer, this.scene, this.camera, this.lake.position.y, [this.lake]);
     const taa = this.taa;

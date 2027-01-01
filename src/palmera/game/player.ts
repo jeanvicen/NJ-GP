@@ -149,8 +149,8 @@ export class PlayerController {
       g.setDesired(p, 0, 0);
       return;
     }
-    const fw = (inp.down('KeyW') ? 1 : 0) - (inp.down('KeyS') ? 1 : 0);
-    const st = (inp.down('KeyD') ? 1 : 0) - (inp.down('KeyA') ? 1 : 0);
+    const fw = inp.fwd;
+    const st = inp.side;
     // cover: X to get down behind the nearest wall or car (when there's a fight on), X again to leave
     const fight = g.wanted.level > 0 || p.weapon !== 'fist';
     this.coverScanT -= dt;
@@ -458,7 +458,7 @@ export class PlayerController {
     this.aimW = 0;
     p.aim = 0;
     const thr = (inp.down('KeyW') || inp.down('ArrowUp') ? 1 : 0) - (inp.down('KeyS') || inp.down('ArrowDown') ? 1 : 0);
-    const steer = (inp.down('KeyA') || inp.down('ArrowLeft') ? 1 : 0) - (inp.down('KeyD') || inp.down('ArrowRight') ? 1 : 0);
+    const steer = -inp.stick.x || (inp.down('KeyA') || inp.down('ArrowLeft') ? 1 : 0) - (inp.down('KeyD') || inp.down('ArrowRight') ? 1 : 0);
     v.input.thr = thr;
     v.input.steer = steer;
     v.input.hand = inp.down('Space');

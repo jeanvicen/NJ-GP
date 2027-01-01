@@ -1,3 +1,4 @@
+import '../mobile/shell.ts';
 import '@fontsource/lilita-one/400.css';
 import '@fontsource/barlow/500.css';
 import '@fontsource/barlow/700.css';
@@ -18,6 +19,8 @@ import { PIECES } from './pieces.ts';
 import { PAINTS, ACCENTS } from './car.ts';
 import { decodeTrack, encodeTrack, validate, hash, type TrackData } from './track.ts';
 import { loadProfile, saveProfile, loadMine, saveMine, fmt, dropGhost, type Profile } from './store.ts';
+import { raceTouch } from './touch.ts';
+import { tapKey } from '../mobile/touch.ts';
 
 type Mode = 'menu' | 'race' | 'editor';
 
@@ -159,6 +162,7 @@ class App {
         </div>
         <div class="ed-pal" id="e-pal"></div>
         <div class="ed-help"><span><b>Click</b> place</span><span><b>Drag</b> paint</span><span><b>Shift+click</b> erase</span><span><b>Alt+click / F</b> pick</span><span><b>R</b> rotate</span><span><b>Q E</b> level</span><span><b>Right-drag</b> orbit</span><span><b>Shift+right-drag</b> pan</span><span><b>WASD</b> move</span><span><b>Wheel</b> zoom</span><span><b>Ctrl+Z</b> undo</span></div>
+        <div class="ed-touch"><button class="chip" data-k="KeyR">Rotate</button><button class="chip" data-k="KeyE">Up</button><button class="chip" data-k="KeyQ">Down</button><button class="chip" id="e-erase">Erase</button></div>
         <div class="ed-status" id="e-status"></div>
       </div>
       <div class="toast" id="toast"></div>`;
@@ -200,6 +204,8 @@ class App {
       if (p === 'exit') { this.pause(false); this.leaveRace(); }
     });
     // editor
+    document.querySelectorAll<HTMLElement>('.ed-touch [data-k]').forEach((b) => b.addEventListener('click', () => tapKey(b.dataset.k!)));
+    $('#e-erase').addEventListener('click', () => $('#e-erase').classList.toggle('hot', (this.editor.erasing = !this.editor.erasing)));
     $('#e-back').addEventListener('click', () => this.leaveEditor());
     $('#e-test').addEventListener('click', () => this.testDrive());
     $('#e-undo').addEventListener('click', () => this.editor.doUndo());
@@ -498,9 +504,15 @@ class App {
 
   // ------------------------------------------------------------ loop
 
+  /** the player has the car (and not a menu over it) */
+  driving() {
+    return this.mode === 'race' && !this.race.paused && !this.finishShown;
+  }
+
   private frame() {
     requestAnimationFrame(() => this.frame());
     const now = performance.now();
+    this.stage.adapt((now - this.last) / 1000);
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     this.controls.poll();
@@ -550,6 +562,7 @@ async function boot() {
   if (bar) bar.style.width = '80%';
   const app = new App();
   (window as unknown as { __ts: App }).__ts = app;
+  raceTouch(() => app.driving());
   if (bar) bar.style.width = '100%';
   requestAnimationFrame(() => {
     document.getElementById('loading')?.classList.add('done');

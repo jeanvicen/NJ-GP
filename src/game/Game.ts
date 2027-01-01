@@ -78,6 +78,7 @@ import type { SetupPart } from '../career/Career.ts';
 import type { HubTab } from '../ui/Menu.ts';
 import { ScreenFeed, type FeedSource } from './ScreenFeed.ts';
 import { Online, AI_LEVELS } from '../online/Online.ts';
+import { MOBILE } from '../mobile/device.ts';
 import type { RaceConfig } from '../online/net.ts';
 
 /** objects that cast shadows into the garage key light (see buildGarageLights) */
@@ -2643,11 +2644,12 @@ export class Game {
     // other players' name tags
     if (this.onlineCfg && this.race === race && race.time === raceT0 && this.online.inRace) this.onlineIdle(Math.min(dt, 0.1));
     this.online.frame(this.state === 'race' || this.state === 'intro');
+    // (before the draw: a new resolution clears the canvas, and after it the frame came out black)
+    this.adaptQuality(dt);
     this.gfx.render(dt);
     this.screenFeed.frame(dt, this.feedSource(dt));
     // (nothing is filmed while racing: highlights come from the replay recording; the podium is captured)
     if (this.state === 'celebration') this.highlights.afterRender(this.canvas, dt);
-    this.adaptQuality(dt);
   }
 
   private feedSrc: FeedSource | null = null;
@@ -3891,7 +3893,7 @@ export class Game {
   private garageLook: { grain: number; suns: THREE.DirectionalLight[]; refresh: number; maxDyn: number; fps: number; slow: number } | null = null;
   private enterGarageLook() {
     const gfx = this.gfx;
-    const menuMax = () => Math.max(gfx.maxDynamic, Math.min(window.devicePixelRatio || 1, 1.5) / Math.max(0.01, gfx.renderer.getPixelRatio() / gfx.dynamicScale));
+    const menuMax = () => Math.max(gfx.maxDynamic, Math.min(window.devicePixelRatio || 1, MOBILE ? 1 : 1.5) / Math.max(0.01, gfx.renderer.getPixelRatio() / gfx.dynamicScale));
     if (!this.garageLook) {
       // every shadow-casting light out in the world (the sun's cascades), not the garage's own
       const suns: THREE.DirectionalLight[] = [];

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>NJ GP</title>
     <link rel="icon" href="data:," />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -25,6 +25,14 @@
       }
     </script>
     <script>
+      // the browser offers to install it: the menu shows a button for that
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        const b = document.getElementById('pk-install');
+        if (!b) return;
+        b.hidden = false;
+        b.onclick = () => { b.hidden = true; e.prompt(); };
+      });
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./service-worker.js', { scope: './' }).catch(() => {});
@@ -238,6 +246,7 @@
           <div class="pk-top">
             <div class="pk-tabs"><button class="pk-tab on" data-tab="games">Games</button><button class="pk-tab" data-tab="media">Media</button></div>
             <div class="pk-status">
+              <button class="pk-install" id="pk-install" hidden>Instalar app</button>
               <button class="pk-ico" id="pk-find" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
               <button class="pk-ico" id="pk-gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7 1.6.7 2.3-1.6 2.4 2.4-1.6 2.3.7 1.6 2.7.5v3.4l-2.7.5-.7 1.6 1.6 2.3-2.4 2.4-2.3-1.6-1.6.7-.5 2.7h-3.4l-.5-2.7-1.6-.7-2.3 1.6-2.4-2.4 1.6-2.3-.7-1.6L1.7 13.7v-3.4l2.7-.5.7-1.6-1.6-2.3 2.4-2.4 2.3 1.6 1.6-.7.5-2.7zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg></button>
               <button class="pk-me" id="pk-me" aria-label="Switch user"><i></i></button>
@@ -390,6 +399,8 @@
       #picker .pk-ico { width: calc(40 * var(--u)); height: calc(40 * var(--u)); display: grid; place-items: center; border-radius: 50%; transition: background 0.15s, color 0.15s; }
       #picker .pk-ico svg { width: 56%; }
       #picker #pk-find { margin-right: calc(30 * var(--u)); }
+      #picker .pk-install { margin-right: calc(14 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: 99px; background: #e3172b; color: #fff; font-size: calc(14 * var(--u)); font-weight: 700; white-space: nowrap; }
+      #picker .pk-install[hidden] { display: none; }
       #picker #pk-gear { margin-right: calc(30 * var(--u)); }
       #picker .pk-ico:hover { background: rgba(255, 255, 255, 0.18); }
       #picker .pk-ico:focus { background: #fff; color: #10121a; }

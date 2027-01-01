@@ -997,6 +997,14 @@ and brake linearity, pedal deadzone and live meters. Pads get deadzone, linearit
 filter, speed sensitivity and force-feedback-style vibration (kerbs, gravel, lock-ups, wheelspin, impacts;
 impulse triggers on Xbox pads in Chrome / Edge).
 
+### On a phone
+
+Hold it sideways. Every game shows its own touch controls (a thumb stick on the left, buttons on the right; a gamepad, once
+connected, takes over), and the menu offers to install NJ GP as an app: full screen, and whatever you have opened once
+also plays offline. On a phone the games keep smaller textures, lighter shadows and a resolution that follows the frame rate
+(`src/mobile/device.ts`), so the browser doesn't close the tab for lack of memory. `?touch=1` / `?touch=0` forces
+the phone version on or off.
+
 ## Layout
 
 ```

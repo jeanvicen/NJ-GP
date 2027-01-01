@@ -6,6 +6,7 @@ import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, SMAAEffect, SMAAPreset, VignetteEffect, BrightnessContrastEffect, HueSaturationEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { City, ROAD_W, type Building } from './city.ts';
+import { MOBILE, PhoneRes } from '../mobile/device.ts';
 
 const TEXW = 1024;
 
@@ -41,9 +42,8 @@ export class World {
   constructor(canvas: HTMLCanvasElement, city: City, rivalColors: string[]) {
     this.city = city;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 0.65 : 2));
+    const mobile = MOBILE;
+    this.renderer.setPixelRatio(mobile ? this.res.ratio : Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false; // refreshed every few frames in update(): the sun moves slowly
@@ -91,8 +91,8 @@ export class World {
   private frameN = 0;
   quality = 2; // 0 low (no post), 1 medium (bloom + SMAA), 2 high (+ ambient occlusion)
   private setupPost() {
-    const q = +(localStorage.getItem('mogul.gfx') ?? '2');
-    this.quality = isNaN(q) ? 2 : Math.max(0, Math.min(2, q));
+    const q = +(localStorage.getItem('mogul.gfx') ?? (MOBILE ? '1' : '2'));
+    this.quality = isNaN(q) ? (MOBILE ? 1 : 2) : Math.max(0, Math.min(2, q));
     const composer = new EffectComposer(this.renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
     composer.addPass(new RenderPass(this.scene, this.camera));
     const ao = new N8AOPostPass(this.scene, this.camera, innerWidth, innerHeight);
@@ -120,9 +120,7 @@ export class World {
     const q = this.quality;
     if (this.ao) this.ao.enabled = q >= 2;
     this.renderer.toneMapping = q === 0 ? THREE.NeutralToneMapping : THREE.NoToneMapping;
-    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-      || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 0.65 : q === 2 ? 1.5 : q === 1 ? 1.5 : 2));
+    this.renderer.setPixelRatio(MOBILE ? this.res.ratio : Math.min(devicePixelRatio, q === 2 ? 1.5 : q === 1 ? 1.5 : 2));
     try { localStorage.setItem('mogul.gfx', String(q)); } catch {}
     this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true; });
     this.frameN = 0;
@@ -130,6 +128,15 @@ export class World {
     this.resize();
   }
   setQuality(q: number) { this.quality = q; this.applyQuality(); }
+
+  /** a phone's resolution, following its frame rate */
+  private res = new PhoneRes(0.9);
+  /** once a frame, with the seconds since the last */
+  adapt(dt: number) {
+    if (!MOBILE || !this.res.tick(dt)) return;
+    this.renderer.setPixelRatio(this.res.ratio);
+    this.resize();
+  }
 
   resize() {
     const w = innerWidth, h = innerHeight;

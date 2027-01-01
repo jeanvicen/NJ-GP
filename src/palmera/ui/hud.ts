@@ -60,6 +60,7 @@ export class Hud {
     // title screen
     this.titleEl = el(`
 <div id="title" class="overlay">
+  <a class="games" href="./?pick">&#8592; All games</a>
   <div class="logo">PALMERA</div>
   <div class="tag">Port Palmera &middot; Sun, Sand &amp; Bad Decisions</div>
   <button class="play" id="play">PLAY</button>

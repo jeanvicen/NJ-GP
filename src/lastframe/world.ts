@@ -9,6 +9,7 @@ import { World, type Box } from './collide.ts';
 import { dress } from './dress.ts';
 import { Grass } from './grass.ts';
 import type { SunInfo } from './sun.ts';
+import { MOBILE, uploadAt } from '../mobile/device.ts';
 
 export const BASE = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/') + 'lastframe/';
 /** which map this page is on: picking another reloads the page, so nothing has to be torn down */
@@ -574,11 +575,13 @@ export async function loadWorld(r: THREE.WebGLRenderer, progress: (f: number, wh
   const bin = await binP;
   // decoded off the main thread, already the right way up: an <img> is decoded on the spot when it's uploaded, which
   // was most of the load
-  const bmp = typeof createImageBitmap === 'function' ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) : null;
+  // (a phone decodes the scans' colour at 512, their relief at 256 and the baked light at 2k: full size, the decoded pictures alone would close the tab)
+  const bmpAt = (w: number) => new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(MOBILE && w ? { resizeWidth: w, resizeQuality: 'medium' } : {}) });
+  const bmp = typeof createImageBitmap === 'function' ? { scan: bmpAt(512), relief: bmpAt(256), light: bmpAt(2048), full: bmpAt(0) } : null;
   const tl = new THREE.TextureLoader();
   const loadTex = async (url: string): Promise<THREE.Texture> => {
     if (!bmp) return tl.loadAsync(url);
-    const b = await bmp.loadAsync(url);
+    const b = await (/_c\.webp/.test(url) ? bmp.scan : /_[na]\.webp/.test(url) ? bmp.relief : /\/lm[23]?\.webp/.test(url) ? bmp.light : bmp.full).loadAsync(url);
     const t = new THREE.Texture(b as unknown as HTMLImageElement);
     t.flipY = false;
     t.needsUpdate = true;
@@ -632,6 +635,7 @@ export async function loadWorld(r: THREE.WebGLRenderer, progress: (f: number, wh
   skyT.minFilter = THREE.LinearFilter;
   skyT.wrapS = THREE.RepeatWrapping;
   LF.sky.value = skyT;
+  uploadAt(r, 2048, [lm, lm2, skyT]);
 
   const group = new THREE.Group();
   group.add(makeSky(skyT, map.lm, map.weather?.sky));
@@ -1053,6 +1057,7 @@ export async function loadWorld(r: THREE.WebGLRenderer, progress: (f: number, wh
     hTex.minFilter = hTex.magFilter = THREE.LinearFilter;
     hTex.wrapS = hTex.wrapT = THREE.ClampToEdgeWrapping;
     hTex.needsUpdate = true;
+    uploadAt(r, 2048, [lm3, splat, near]);
     group.add(buildLand(world.terrain, T, (n) => texs.get(`tex/${n}.webp`) ?? null, splat, hTex, near));
     grass = new Grass(world.terrain, hTex, splat, lm3);
     group.add(grass.group);

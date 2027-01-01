@@ -6098,3 +6098,6 @@ body.garage-drag * {
 .home-ow.online + .home-ow {
   margin-top: var(--s5, 28px);
 }
+
+/* (no keyboard to hint at on a phone) */
+.njm .keys { display: none; }
